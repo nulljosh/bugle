@@ -27,7 +27,7 @@ for state in list article feeds; do
   i=$((i + 1))
   # The app fetches live feeds, so a frame can legitimately fail (no network). Let it stop the
   # run rather than silently leaving a stale PNG in place.
-  src="$("$BIN" --capture "$state" | tail -1)"
+  src="$("$BIN" --capture "$state" -AppleLanguages "(en)" -AppleLocale en_US | tail -1)"
   [ -f "$src" ] || { echo "capture $state produced nothing" >&2; exit 1; }
   out="$DEST/$(printf '%02d' $i)-$state.png"
   cp "$src" "$out"
