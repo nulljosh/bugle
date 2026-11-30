@@ -157,3 +157,7 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
   - Sidebar needs semi translucency / Liquid Glass.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22672-1.png`, `notes/attachments/2026-11-23/22672-2.png`, `notes/attachments/2026-11-23/22672-3.png`
 - [ ] **Bugle**: Add feature for filtering news/feeds with LLMs.
+
+## Ingested 2026-11-29
+- [ ] Mac app shows in Dutch/German (screenshot notes/attachments/2026-11-29/23528-1.png shows German UI); find why and fix
+- [ ] LLM support: summarize article feature
