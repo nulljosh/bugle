@@ -150,8 +150,8 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
 
 ## Ingested 2026-11-23
 
-- [ ] **Bugle or bugles**: macOS app is in dutch lmfao wtf?
-- [ ] **Bugle**: Why is the app in dutch
+- [x] **Bugle or bugles**: macOS app is in dutch. Fixed 2026-11-29, see the line below.
+- [x] **Bugle**: Why is the app in dutch (same cause)
   - And what’s with the side panel?
   - It should not show/display unless we have a story selected
   - Sidebar needs semi translucency / Liquid Glass.
@@ -159,5 +159,5 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
 - [ ] **Bugle**: Add feature for filtering news/feeds with LLMs.
 
 ## Ingested 2026-11-29
-- [ ] Mac app shows in Dutch/German (screenshot notes/attachments/2026-11-29/23528-1.png shows German UI); find why and fix
+- [x] Mac app showed in Dutch/German: the Mac Info.plist had no CFBundleDevelopmentRegion and the bundle has no en.lproj, so macOS picked a translation at random. Added `en` (2026-11-29, verified the bundle now resolves to en). Ships with the next Mac build.
 - [ ] LLM support: summarize article feature
