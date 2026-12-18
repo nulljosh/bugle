@@ -11,6 +11,7 @@ struct EntryListView: View {
     @StateObject private var account = Account()
     @StateObject private var library = Library()
     @ObservedObject private var player = Player.shared
+    @ObservedObject private var pro = ProStore.shared
     @State private var nowPlaying = false
     @State private var briefing = false
     /// A fresh install with nothing followed and nothing read picks its topics first (`-pickTopics` forces it).
@@ -169,6 +170,7 @@ struct EntryListView: View {
     /// several outlets is grouped, Ground News style); Today's biggest lead.
     private var shown: [Story] {
         let q = query.trimmingCharacters(in: .whitespaces)
+        if Coverage.needsPro(q), !pro.isPro { return [] }
         if let picked = Coverage.pick(q, from: feed.stories) { return picked }
         if q.caseInsensitiveCompare(Coverage.unread) == .orderedSame { return Coverage.today(feed.stories).filter { !library.isRead($0.lead) } }
         // Up Next first, in order, then every other episode newest first
@@ -215,7 +217,9 @@ struct EntryListView: View {
             if q.caseInsensitiveCompare(Coverage.podcasts) == .orderedSame && !feed.episodes.isEmpty { ShowsRow(episodes: feed.episodes) { query = $0 } }
             if let hero { HeroRow(entry: hero.lead, library: library, story: hero).listRowSeparator(.hidden) }
             ForEach(shown.filter { $0.id != hero?.id }) { EntryRow(entry: $0.lead, library: library, story: $0) }
-            if !q.isEmpty && shown.isEmpty && !feed.isLoading && feed.loadedOnce {
+            let locked = Coverage.needsPro(q) && !pro.isPro
+            if locked { ProCollectionNote() }
+            if !q.isEmpty && !locked && shown.isEmpty && !feed.isLoading && feed.loadedOnce {
                 // empty: the mascot, still, over the reason
                 VStack(spacing: 12) {
                     MascotLoop(tooting: false, size: 80)
@@ -231,7 +235,7 @@ struct EntryListView: View {
         .listStyle(.plain)   // flush with the view, like Mail and News
         .refreshable { await feed.refresh(feeds: store.feeds) }
         .overlay {
-            if shown.isEmpty && (feed.isLoading || !feed.loadedOnce) {   // podcasts can land before the news: still loading, not empty
+            if shown.isEmpty && !(Coverage.needsPro(q) && !pro.isPro) && (feed.isLoading || !feed.loadedOnce) {   // podcasts can land before the news: still loading, not empty
                 MascotLoop()   // the mascot sounds its call while the feeds come in
                     .accessibilityElement().accessibilityLabel("Loading")
             } else if feed.entries.isEmpty {

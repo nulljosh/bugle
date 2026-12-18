@@ -2833,6 +2833,242 @@
         }
       }
     },
+    "Blindspots, Popular Left, Popular Right and Both Sides are part of Bugle Pro.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النقاط العمياء والأكثر يسارًا ويمينًا والطرفان جزء من Bugle Pro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinde Flecken, Beliebt links, Beliebt rechts und Beide Seiten gehören zu Bugle Pro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntos ciegos, Popular en la izquierda, Popular en la derecha y Ambos lados son parte de Bugle Pro."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angles morts, Populaire à gauche, Populaire à droite et Les deux camps font partie de Bugle Pro."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נקודות עיוורות, פופולרי בשמאל, פופולרי בימין ושני הצדדים הם חלק מ-Bugle Pro."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्लाइंडस्पॉट, बाएँ में लोकप्रिय, दाएँ में लोकप्रिय और दोनों पक्ष Bugle Pro का हिस्सा हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titik buta, Populer di kiri, Populer di kanan, dan Kedua sisi adalah bagian dari Bugle Pro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punti ciechi, Popolari a sinistra, Popolari a destra ed Entrambe le parti fanno parte di Bugle Pro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "死角、左で人気、右で人気、両側はBugle Proの機能です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사각지대, 왼쪽 인기, 오른쪽 인기, 양쪽은 Bugle Pro에 포함됩니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinde vlekken, Populair links, Populair rechts en Beide kanten horen bij Bugle Pro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Martwe pola, Popularne po lewej, Popularne po prawej i Obie strony są częścią Bugle Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pontos cegos, Popular na esquerda, Popular na direita e Os dois lados fazem parte do Bugle Pro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слепые зоны, Популярное слева, Популярное справа и Обе стороны входят в Bugle Pro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinda fläckar, Populärt till vänster, Populärt till höger och Båda sidor ingår i Bugle Pro."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör noktalar, Solda popüler, Sağda popüler ve İki taraf Bugle Pro'ya dahildir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điểm mù, Phổ biến phía tả, Phổ biến phía hữu và Cả hai phía thuộc Bugle Pro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盲点、左派热门、右派热门和双方报道属于 Bugle Pro。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盲點、左派熱門、右派熱門和雙方報導屬於 Bugle Pro。"
+          }
+        }
+      }
+    },
+    "Blindspots: the stories only one side covers": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "النقاط العمياء: القصص التي يغطيها طرف واحد فقط"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinde Flecken: Storys, über die nur eine Seite berichtet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puntos ciegos: las noticias que solo cubre un lado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angles morts : les sujets couverts par un seul camp"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נקודות עיוורות: סיפורים שרק צד אחד מסקר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ब्लाइंडस्पॉट: वे ख़बरें जिन्हें सिर्फ़ एक पक्ष दिखाता है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Titik buta: berita yang hanya diliput satu sisi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punti ciechi: le notizie coperte da una sola parte"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "死角：片側だけが報じるニュース"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사각지대: 한쪽만 다루는 기사"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinde vlekken: verhalen die maar één kant brengt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Martwe pola: tematy, o których pisze tylko jedna strona"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pontos cegos: as notícias que só um lado cobre"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слепые зоны: о чём пишет только одна сторона"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blinda fläckar: nyheter som bara en sida tar upp"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör noktalar: yalnızca bir tarafın yazdığı haberler"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điểm mù: những tin chỉ một phía đưa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盲点：只有一方报道的新闻"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "盲點：只有一方報導的新聞"
+          }
+        }
+      }
+    },
     "Both Sides": {
       "localizations": {
         "ar": {
@@ -6019,6 +6255,124 @@
         }
       }
     },
+    "Every feed, podcasts, saved stories, topics and sync stay free.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تبقى كل المصادر والبودكاست والقصص المحفوظة والمواضيع والمزامنة مجانية."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Feeds, Podcasts, gesicherte Storys, Themen und die Synchronisierung bleiben kostenlos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas las fuentes, los podcasts, las noticias guardadas, los temas y la sincronización siguen siendo gratis."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les flux, les podcasts, les articles enregistrés, les sujets et la synchronisation restent gratuits."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "כל הפידים, הפודקאסטים, הסיפורים השמורים, הנושאים והסנכרון נשארים בחינם."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हर फ़ीड, पॉडकास्ट, सहेजी ख़बरें, विषय और सिंक मुफ़्त रहेंगे।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua feed, podcast, berita tersimpan, topik, dan sinkronisasi tetap gratis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti i feed, i podcast, le notizie salvate, gli argomenti e la sincronizzazione restano gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのフィード、ポッドキャスト、保存した記事、トピック、同期はずっと無料です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 피드, 팟캐스트, 저장한 기사, 주제, 동기화는 계속 무료입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle feeds, podcasts, bewaarde verhalen, onderwerpen en synchronisatie blijven gratis."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystkie kanały, podcasty, zapisane artykuły, tematy i synchronizacja pozostają bezpłatne."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos os feeds, podcasts, notícias salvas, tópicos e a sincronização continuam grátis."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все ленты, подкасты, сохранённые статьи, темы и синхронизация остаются бесплатными."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla flöden, poddar, sparade nyheter, ämnen och synkning förblir gratis."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm akışlar, podcast'ler, kaydedilen haberler, konular ve eşzamanlama ücretsiz kalır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi nguồn tin, podcast, tin đã lưu, chủ đề và đồng bộ vẫn miễn phí."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有订阅源、播客、保存的文章、话题和同步一直免费。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有訂閱來源、Podcast、儲存的文章、主題和同步一直免費。"
+          }
+        }
+      }
+    },
     "Export OPML": {
       "localizations": {
         "ar": {
@@ -6841,6 +7195,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "快轉30秒"
+          }
+        }
+      }
+    },
+    "Get %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "احصل على %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ holen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "קבלת %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ लें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dapatkan %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottieni %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を入手"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 받기"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nemen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kup %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obter %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получить %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skaffa %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ edin"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhận %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得 %@"
           }
         }
       }
@@ -19825,6 +20297,124 @@
         }
       }
     },
+    "What the left, the right and both sides cover most": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أكثر ما يغطيه اليسار واليمين والطرفان معًا"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Worüber links, rechts und beide Seiten am meisten berichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que más cubren la izquierda, la derecha y ambos lados"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce que la gauche, la droite et les deux camps couvrent le plus"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מה השמאל, הימין ושני הצדדים מסקרים הכי הרבה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बायाँ, दायाँ और दोनों पक्ष सबसे ज़्यादा क्या दिखाते हैं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yang paling banyak diliput kiri, kanan, dan kedua sisi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa coprono di più la sinistra, la destra ed entrambe"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左、右、両側がいちばん報じていること"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "왼쪽, 오른쪽, 양쪽이 가장 많이 다루는 기사"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat links, rechts en beide kanten het meest brengen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O czym najwięcej pisze lewica, prawica i obie strony"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O que a esquerda, a direita e os dois lados mais cobrem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О чём больше всего пишут слева, справа и с обеих сторон"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vad vänster, höger och båda sidor tar upp mest"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solun, sağın ve iki tarafın en çok yazdıkları"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Những tin phía tả, phía hữu và cả hai đưa nhiều nhất"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左派、右派和双方报道最多的新闻"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左派、右派和雙方報導最多的新聞"
+          }
+        }
+      }
+    },
     "Yesterday": {
       "localizations": {
         "ar": {
@@ -19943,6 +20533,242 @@
         }
       }
     },
+    "You had this app before it had plans, so you keep everything.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كان لديك هذا التطبيق قبل وجود الاشتراكات، لذا تحتفظ بكل شيء."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hattest diese App schon vor den Abos, also behältst du alles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tenías esta app antes de que tuviera planes, así que conservas todo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous aviez cette app avant les abonnements, donc vous gardez tout."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האפליקציה הייתה אצלך לפני שהיו מינויים, אז הכול נשאר שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके पास यह ऐप प्लान आने से पहले था, इसलिए सब कुछ आपका रहेगा।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda sudah punya aplikasi ini sebelum ada paket, jadi semuanya tetap milik Anda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avevi questa app prima degli abbonamenti, quindi tieni tutto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プランができる前からこのアプリをお使いなので、すべてそのまま使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "요금제가 생기기 전부터 쓰셨으니 모든 기능을 그대로 쓸 수 있어요."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je had deze app al voordat er abonnementen waren, dus je houdt alles."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz tę aplikację sprzed planów, więc zachowujesz wszystko."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você já tinha este app antes dos planos, então fica com tudo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это приложение было у вас до появления подписки, поэтому всё остаётся вашим."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hade appen innan det fanns abonnemang, så du behåller allt."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu uygulamaya planlardan önce sahiptin, bu yüzden her şey sende kalıyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã có ứng dụng này trước khi có gói trả phí, nên bạn giữ mọi thứ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在推出订阅之前就有这个应用，所以所有功能都保留。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你在推出訂閱之前就有這個 App，所以所有功能都保留。"
+          }
+        }
+      }
+    },
+    "You have %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لديك %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienes %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous avez %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לך %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपके पास %@ है"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anda punya %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@を利用中です"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 이용 중"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je hebt %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masz %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Você tem %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У вас есть %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du har %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sende"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đã có %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已拥有 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你已擁有 %@"
+          }
+        }
+      }
+    },
     "Your Reading": {
       "localizations": {
         "ar": {
@@ -20057,6 +20883,124 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的閱讀"
+          }
+        }
+      }
+    },
+    "Your Reading: how what you open leans": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قراءاتك: ميل ما تفتحه"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Lesen: wohin neigt, was du öffnest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu lectura: hacia dónde se inclina lo que abres"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos lectures : de quel côté penche ce que vous ouvrez"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הקריאה שלך: לאן נוטה מה שפתחת"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आपका पढ़ना: आप जो खोलते हैं उसका झुकाव"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bacaan Anda: condong ke mana yang Anda buka"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue letture: da che parte pende ciò che apri"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの読み方：開いた記事の傾き"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 읽기: 내가 여는 기사의 성향"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouw lezen: waarheen neigt wat je opent"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje czytanie: w którą stronę skłania się to, co otwierasz"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sua leitura: para que lado pende o que você abre"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваше чтение: куда склоняется то, что вы открываете"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din läsning: åt vilket håll det du öppnar lutar"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okuman: açtıkların hangi yöne eğiliyor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bài bạn đọc: những gì bạn mở nghiêng về đâu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的阅读：你打开的新闻偏向哪边"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的閱讀：你打開的新聞偏向哪邊"
           }
         }
       }

@@ -2,6 +2,9 @@
 
 Git tags are `bugle-vX.Y.Z`. Earlier history (as Journal, Inkpress and Coranto) is in git log.
 
+## 7.19.0
+Bugle Pro, $1.99 a month or $14.99 a year after 3 free days: Blindspots, Popular Left, Popular Right, Both Sides and Your Reading. Every feed, podcasts, saved stories, topics and sync stay free, and anyone who had Bugle before this keeps everything.
+
 ## 7.18.2
 Following one outlet shows only that outlet. A story Hacker News shared with NBC used to show up under Hacker News with NBC's headline; now every search leads with the copy that matched, in the app and on the web. Links in Hacker News comments work again (HN writes the slashes in a link as `&#x2F;`, and the reader was dropping those links as unsafe), and links in a story are underlined.
 
