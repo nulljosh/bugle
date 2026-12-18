@@ -182,6 +182,9 @@ enum Coverage {
         return stories.filter(c.keep).sorted { ($0.publishers, $0.lead.date) > ($1.publishers, $1.lead.date) }
     }
 
+    /// The collections are Bugle Pro's; Unread is not.
+    static func needsPro(_ q: String) -> Bool { collections.contains { $0.name.caseInsensitiveCompare(q) == .orderedSame } }
+
     static func isCollection(_ q: String) -> Bool {
         q.caseInsensitiveCompare(unread) == .orderedSame || collections.contains { $0.name.caseInsensitiveCompare(q) == .orderedSame }
     }

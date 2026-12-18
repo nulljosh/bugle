@@ -4,6 +4,9 @@ Versions: `asc versions list --app 6787759999`, tags `bugle-vX.Y.Z`. 0 gaps vs A
 ## Open
 - Looping to 0 gaps vs Apple News and Ground News, then v100: gap matrix in `roadmap.md`, loop prompt `~/.claude/loops/bugle.md`. Tags are `bugle-vX.Y.Z` (the monorepo shares tags).
 
+## Bugle Pro (from 7.19.0)
+`AppPro.swift` is the same file in every app; `BuglePro.swift` has this app's words. `Coverage.needsPro` is the gate. Keep `ios/UITests/Bugle.storekit` the same as App Store Connect. Never charge for reading a publisher's story. Money: `MONEY.md`.
+
 ## The loop
 Restart handoff, with the restart prompt, is `docs/LOOP-HANDOFF.md`. Gap matrix in `roadmap.md`.
 

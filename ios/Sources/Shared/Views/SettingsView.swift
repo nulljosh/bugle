@@ -4,6 +4,7 @@ struct SettingsView: View {
     @ObservedObject var store: FeedStore
     @ObservedObject var account: Account
     @ObservedObject var library: Library
+    @ObservedObject private var pro = ProStore.shared
     @AppStorage("readerTextSize") private var textSize = 17.0
     @AppStorage("readerTheme") private var readerTheme = ReaderTheme.auto.rawValue
     @AppStorage("compactList") private var compact = false
@@ -28,13 +29,16 @@ struct SettingsView: View {
                 } footer: {
                     Text(account.message ?? "Optional. Your feeds, saved stories, topics and mutes follow you to every device and the web reader. Reading never needs an account.")
                 }
-                Section {
+                if ProStore.canSell {
+                    Section { ProRow() } header: { Text(verbatim: pro.plan.name) } footer: { ProFooter() }
+                }
+                if pro.isPro { Section {
                     LeanBar(counts: Coverage.readingLean(library.history))
                 } header: {
                     Text("Your Reading")
                 } footer: {
                     Text(library.history.isEmpty ? "Open a few stories to see how what you read leans." : "From the last \(library.history.count == 1 ? "story" : "\(library.history.count) stories") you opened, rated outlets only.")
-                }
+                } }
                 Section {
                     ForEach(Topics.list(muted), id: \.self) { m in
                         Text(m).swipeActions { Button("Unmute", role: .destructive) { muted = Topics.toggled(m, in: muted) } }

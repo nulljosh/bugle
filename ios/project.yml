@@ -9,8 +9,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    MARKETING_VERSION: 7.18.4
-    CURRENT_PROJECT_VERSION: "202611081750"
+    MARKETING_VERSION: 7.19.0
+    CURRENT_PROJECT_VERSION: "202612181530"
     DEVELOPMENT_TEAM: QMM486NPYC
 
 schemes:
@@ -20,6 +20,9 @@ schemes:
         Journal-iOS: all
         BugleWidget: all
         BugleShare: all
+        BugleUITests: [test]
+    test:
+      targets: [BugleUITests]
   Bugle-macOS:
     build:
       targets:
@@ -121,3 +124,20 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_ENTITLEMENTS: Bugle-macOS.entitlements
+
+  # Buys Bugle Pro from a local test store. Run by .github/workflows/test.yml.
+  BugleUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+        excludes: ["*.storekit"]
+      - path: UITests/Bugle.storekit
+        buildPhase: resources
+    dependencies:
+      - target: Journal-iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nulljosh.journal.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Journal-iOS
