@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://bugle.jaybulb.com/og.png?v=4">
 <link rel="stylesheet" href="tokens.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Bugle News","applicationCategory":"NewsApplication","operatingSystem":"iOS, macOS, Web","description":"A news app and RSS reader: newspapers, blogs, Hacker News and podcasts in one timeline.","url":"https://bugle.jaybulb.com/","downloadUrl":"https://apps.apple.com/app/id6787759999","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Joshua Trommel"}}</script>
-<link rel="stylesheet" href="landing.css?v=9">
+<link rel="stylesheet" href="landing.css?v=10">
 <link rel="stylesheet" href="hero.css?v=8.0">
 </head>
 <body>
@@ -42,9 +42,6 @@
   </div>
 </header>
 
-<!-- Art, dithered to halftone: Jost Amman, Der Buchdrucker (1568), Jan van der Straet and Philips Galle, Impressio Librorum
-     and Sculptura in aes from Nova Reperta (c. 1590), all public domain, and the Encyclopedie plate Imprimerie en Lettres,
-     L'Operation de la casse (CC0, Getty), all via Wikimedia Commons. Crops of one print are reused, never the same crop. -->
 <main id="top">
 <section class="hero">
   <div class="backdrop" aria-hidden="true" inert><div class="ground" id="board"></div></div>
@@ -63,7 +60,6 @@
 
 <section class="band" id="features">
   <div class="band-head">
-    <div class="art band-art" style="--img: url(art/impressio.png)" aria-hidden="true"></div>
     <div class="band-copy reveal">
       <p class="label">One call, everyone hears it</p>
       <h2>One press, every feed</h2>
@@ -77,10 +73,10 @@
     <div class="fact"><b>0</b><span>accounts needed, and nothing to pay</span></div>
   </div>
   <div class="frows">
-    <article class="frow reveal"><div class="art" style="--img: url(art/amman.png)" aria-hidden="true"></div><div><p class="label">Subscribe</p><h3>Any site, any feed</h3><p>Paste a site address and Bugle finds its feed. Newsrooms, tech and Mac sites and ten cities' local desks are a tap away, and OPML brings the rest.</p></div></article>
-    <article class="frow reveal"><div class="art" style="--img: url(art/casse.png)" aria-hidden="true"></div><div><p class="label">Timeline</p><h3>One story, every newsroom</h3><p>The same story from several outlets is one row, with how left, center and right covered it. Blindspots shows what one side skipped, Popular Left and Popular Right what each side covers most, and Both Sides the stories to compare.</p></div></article>
-    <article class="frow reveal"><div class="art" style="--img: url(art/compositor.png)" aria-hidden="true"></div><div><p class="label">Reading</p><h3>The whole story, quietly</h3><p>Stories open in full even when a feed only sends a summary, with sharp pictures and the days of coverage before. Hacker News stories come with the whole comment thread. A dot marks what you have not read, and a compact layout fits more on a screen.</p></div></article>
-    <article class="frow reveal"><div class="art" style="--img: url(art/card-press.png)" aria-hidden="true"></div><div><p class="label">Listen</p><h3>Podcasts beside the news</h3><p>Your shows sit on a shelf beside the headlines, and each episode opens on its cover. Play at up to 2x, line up the next ones and see how long they run, download for the plane, and set a sleep timer. The Briefing reads you the day's five biggest stories.</p></div></article>
+    <article class="frow reveal"><div class="art screen"><img src="shots/home.jpg" alt="Bugle on iPhone: the biggest story on top, then the rest with how many outlets ran each" width="720" height="979" loading="lazy" decoding="async"></div><div><p class="label">Subscribe</p><h3>Any site, any feed</h3><p>Paste a site address and Bugle finds its feed. Newsrooms, tech and Mac sites and ten cities' local desks are a tap away, and OPML brings the rest.</p></div></article>
+    <article class="frow reveal"><div class="art screen"><img src="shots/coverage.jpg" alt="The Coverage sheet: one story, with the outlets on the left, center and right that ran it" width="720" height="979" loading="lazy" decoding="async"></div><div><p class="label">Timeline</p><h3>One story, every newsroom</h3><p>The same story from several outlets is one row, with how left, center and right covered it. Blindspots shows what one side skipped, Popular Left and Popular Right what each side covers most, and Both Sides the stories to compare.</p></div></article>
+    <article class="frow reveal"><div class="art screen wide"><img src="shots/ipad.jpg" alt="Bugle on iPad: feeds, the timeline and an open story side by side" width="1200" height="864" loading="lazy" decoding="async"></div><div><p class="label">Reading</p><h3>The whole story, quietly</h3><p>Stories open in full even when a feed only sends a summary, with sharp pictures and the days of coverage before. Hacker News stories come with the whole comment thread. A dot marks what you have not read, and a compact layout fits more on a screen.</p></div></article>
+    <article class="frow reveal"><div class="art screen"><img src="shots/playing.jpg" alt="Now Playing: an episode and what is up next" width="720" height="979" loading="lazy" decoding="async"></div><div><p class="label">Listen</p><h3>Podcasts beside the news</h3><p>Your shows sit on a shelf beside the headlines, and each episode opens on its cover. Play at up to 2x, line up the next ones and see how long they run, download for the plane, and set a sleep timer. The Briefing reads you the day's five biggest stories.</p></div></article>
   </div>
   <div class="cells">
     <article class="cell reveal"><p class="label">Start</p><h3>Pick what you follow</h3><p>The first launch asks what you care about, AI, housing, your city, and makes each one a chip on Home.</p></article>
@@ -98,15 +94,15 @@
     <p class="body reveal">One app on your phone and your Mac, and the same reader in any browser.</p>
     <div class="prods">
       <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/card-type.png)" aria-hidden="true"></div>
+        <div class="art prod-art screen"><img src="shots/home.jpg" alt="Bugle on iPhone" width="720" height="979" loading="lazy" decoding="async"></div>
         <p class="label">iPhone and iPad</p><h3>Bugle for iOS</h3><p>A native app, not a wrapped web page.</p><a href="https://apps.apple.com/app/id6787759999">App Store &rarr;</a>
       </article>
       <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/card-press.png)" aria-hidden="true"></div>
+        <div class="art prod-art screen wide"><img src="shots/mac.jpg" alt="Bugle on the Mac" width="1000" height="625" loading="lazy" decoding="async"></div>
         <p class="label">Mac</p><h3>Bugle for Mac</h3><p>The same timeline on the Mac, in three columns, with keyboard shortcuts.</p><a href="https://apps.apple.com/app/id6787759999">App Store &rarr;</a>
       </article>
       <article class="prod reveal">
-        <div class="art prod-art" style="--img: url(art/card-plate.png)" aria-hidden="true"></div>
+        <div class="art prod-art screen wide"><img src="shots/web.jpg" alt="The web reader" width="1000" height="625" loading="lazy" decoding="async"></div>
         <p class="label">Web</p><h3>Bugle in the browser</h3><p>Nothing to install. On Windows, Linux or Android, add it to your home screen.</p><a href="read.html">Open the reader &rarr;</a>
       </article>
     </div>
@@ -122,13 +118,13 @@
     <nav class="foot-cols" aria-label="Footer">
       <div><p class="label">Bugle</p><a href="https://apps.apple.com/app/id6787759999">App Store</a><a href="read.html">Web reader</a><a href="#features">Features</a><a href="support.html">Support</a></div>
       <div><p class="label">Source</p><a href="https://github.com/nulljosh/bugle">GitHub</a><a href="https://github.com/nulljosh/bugle/blob/main/WHITEPAPER.md">Whitepaper</a><a href="https://github.com/nulljosh/bugle/blob/main/brand/BRAND.md">Brand kit</a><a href="privacy.html">Privacy</a></div>
-      <div><p class="label">More</p><a href="mailto:trommatic@icloud.com?subject=Bugle">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
+      <div><p class="label">More</p><a href="mailto:info@jaybulb.com?subject=Bugle">Feedback</a><a href="https://jaybulb.com">More apps</a><a href="#top">Back to top</a></div>
     </nav>
   </div>
   <div class="word-band" aria-hidden="true"><canvas class="word-canvas"></canvas></div>
   <p class="legal">&copy; 2026 Joshua Trommel &middot; MIT License &middot; formerly Inkpress &middot; <a href="privacy.html">Privacy</a></p>
 </footer>
-<script src="footer-band.js?v=7" defer></script>
+<script src="footer-band.js?v=8" defer></script>
 <script src="hero.js?v=8.0" defer></script>
 
 <script>

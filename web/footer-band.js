@@ -1,6 +1,7 @@
 // Footer band: Bugle's things in a row (the bugle mark, three feeds running into one, a newspaper, a feed, a globe, a bookmark), cut like a line
 // engraving in plain 2D canvas. Faint rules run across the band; inside the glyphs they thicken, and thicken again on
-// the edge facing away from the light, so the glyphs look cut into the page. Drawn once per size and theme.
+// the edge facing away from the light, so the glyphs look cut into the page. The row slides past slowly and
+// loops: it is drawn once per size and theme, and CSS moves it (band-slide), so nothing is redrawn while it runs.
 // Same engraving as the Hermes landing (hermes/landing/footer-band.js); only the glyphs differ.
 (function () {
   var band = document.querySelector('.word-band'), canvas = band && band.querySelector('canvas');
@@ -45,18 +46,17 @@
       c.beginPath(); c.moveTo(32, 16); c.lineTo(68, 16); c.lineTo(68, 86); c.lineTo(50, 70); c.lineTo(32, 86); c.closePath(); c.fill();
     }
   ];
-  // Lays the glyphs out evenly across a w by h 2D context, in the given colour: one row, or two on a narrow band.
-  function grid(w, h) {
-    var n = GLYPHS.length, rows = w < h * 3 ? 2 : 1, per = Math.ceil(n / rows);
-    return { rows: rows, per: per, cell: Math.min(h / rows * 0.86, w / per) };
+  // One row of glyphs, evenly spaced. `step` is whole pixels so one full set lands on a pixel and the loop has no seam.
+  function grid(h) {
+    var cell = h * 0.8, step = Math.round(cell * 1.35);
+    return { cell: cell, step: step, set: step * GLYPHS.length };
   }
   function paint(c, w, h, colour) {
-    var g = grid(w, h), gap = (w - g.cell * g.per) / g.per, rowH = h / g.rows;
-    GLYPHS.forEach(function (draw, i) {
-      var col = i % g.per, row = Math.floor(i / g.per);
-      c.save(); c.translate(gap / 2 + col * (g.cell + gap), row * rowH + (rowH - g.cell) / 2 + rowH * 0.04); c.scale(g.cell / 100, g.cell / 100);
-      c.fillStyle = c.strokeStyle = colour; draw(c); c.restore();
-    });
+    var g = grid(h);
+    for (var i = 0; i * g.step < w; i++) {
+      c.save(); c.translate(i * g.step + (g.step - g.cell) / 2, (h - g.cell) / 2); c.scale(g.cell / 100, g.cell / 100);
+      c.fillStyle = c.strokeStyle = colour; GLYPHS[i % GLYPHS.length](c); c.restore();
+    }
   }
 
   var ctx = canvas.getContext('2d');
@@ -72,10 +72,13 @@
   }
   var drawnW = 0;
   function draw() {
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(canvas.clientWidth * dpr), h = Math.round(canvas.clientHeight * dpr);
-    if (!w || !h) return;
-    drawnW = w; canvas.width = w; canvas.height = h;
-    var colour = getComputedStyle(band).color, pitch = Math.min(5 * dpr, Math.max(3 * dpr, grid(w, h).cell / 22)), s = Math.max(2, h * 0.014);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), view = Math.round(band.clientWidth * dpr), h = Math.round(band.clientHeight * dpr);
+    if (!view || !h) return;
+    var set = grid(h).set, w = view + set;
+    drawnW = view; canvas.width = w; canvas.height = h;
+    canvas.style.width = w / dpr + 'px';
+    band.style.setProperty('--band-set', -set / dpr + 'px');
+    var colour = getComputedStyle(band).color, pitch = Math.min(5 * dpr, Math.max(3 * dpr, grid(h).cell / 22)), s = Math.max(2, h * 0.014);
     var glyphs = layer(w, h); paint(glyphs.getContext('2d'), w, h, '#fff');
     // the shadow side: glyph pixels whose neighbour down and right is outside the glyph (light from the top left)
     var shade = layer(w, h), sc = shade.getContext('2d');
@@ -92,6 +95,6 @@
   band.classList.add('live');
   draw();
   // iOS fires resize as the toolbar slides; only a width change needs a redraw
-  window.addEventListener('resize', function () { if (Math.round(canvas.clientWidth * Math.min(window.devicePixelRatio || 1, 2)) !== drawnW) draw(); });
+  window.addEventListener('resize', function () { if (Math.round(band.clientWidth * Math.min(window.devicePixelRatio || 1, 2)) !== drawnW) draw(); });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
 })();
