@@ -156,7 +156,6 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
 - [ ] **Bugle**: Add feature for filtering news/feeds with LLMs.
 
 ## Ingested 2026-11-29
-- [ ] LLM support: summarize article feature
 
 ## Ingested 2026-12-17
 - [ ] (Note "Bugle") Automatic podcast summarizer? We listen to a bunch of podcasts daily and would love a summary of a few.

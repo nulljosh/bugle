@@ -14,6 +14,7 @@ struct EntryDetailView: View {
     /// The stories above and below this one in the list it came from, for the up and down arrows (NetNewsWire's).
     var stepper: StoryStepper? = nil
     @State private var translating = false
+    @State private var summing = false
     /// An episode's cover color, which tints the player's glass.
     @State private var art: Color?
     @State private var showCoverage = CommandLine.arguments.contains("-showCoverage")
@@ -69,6 +70,7 @@ struct EntryDetailView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { if entry.audioURL != nil { EpisodeBar(player: player, entry: entry, tint: art) } }
             .handsOff(entry)
+            .sheet(isPresented: $summing) { SummaryView(title: Headline.clean(entry.title, source: entry.sourceTitle), text: (full ?? entry).plainText) }
             .sheet(isPresented: $showCoverage) { if let story { CoverageView(story: story, library: library) } }
             .toolbar {
                 if let url = URL(string: entry.url) {
@@ -110,6 +112,9 @@ struct EntryDetailView: View {
                         }
                     }
                     ToolbarItemGroup(placement: .secondaryAction) {
+                        if Assist.ready, entry.audioURL == nil, Assist.worthIt((full ?? entry).plainText) {
+                            Button { summing = true } label: { Label("Summarize", systemImage: "text.line.first.and.arrowtriangle.forward") }
+                        }
                         Picker(selection: $readerTheme) {
                             ForEach(ReaderTheme.allCases) { Text($0.title).tag($0.rawValue) }
                         } label: { Label("Theme", systemImage: "circle.lefthalf.filled") }

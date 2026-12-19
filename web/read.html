@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#0059B3">
 <link rel="icon" href="icon.svg?v=3">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="reader.css?v=7.18.2">
+<link rel="stylesheet" href="reader.css?v=7.21.0">
 <link rel="stylesheet" href="hn.css?v=7.9.0">
 <link rel="stylesheet" href="home.css?v=7.18.0">
-<link rel="stylesheet" href="themes.css?v=7.10.0">
+<link rel="stylesheet" href="themes.css?v=7.21.0">
 <link rel="stylesheet" href="player.css?v=7.12.1">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon-192.png?v=3">
@@ -114,6 +114,9 @@
   <p class="label">Muted</p>
   <div class="group"><ul class="rows" id="muted"></ul></div>
   <p class="note">Search an outlet or a word on Home, then tap Mute to hide its stories. Swipe left to unmute.</p>
+  <p class="label">Left out</p>
+  <div class="group acct"><div class="row"><input id="sift" type="text" maxlength="200" placeholder="celebrity gossip, sports scores" aria-label="Left out" enterkeyhint="done"></div></div>
+  <p class="note" id="sift-note"></p>
   <p class="label">Reading</p>
   <div class="group"><ul class="rows">
     <li><div class="row"><span class="txt">Text size <small id="size-label"></small></span>
@@ -149,7 +152,7 @@
 <script src="coverage.js?v=7.18.2"></script>
 <script src="seeds.js?v=6.3.1"></script>
 <script src="player.js?v=7.12.1"></script>
-<script src="reader.js?v=7.18.3"></script>
+<script src="reader.js?v=7.21.0"></script>
 <script src="feedio.js?v=4.1.0"></script>
 <script src="fulltext.js?v=7.9.0"></script>
 <script src="hn.js?v=7.18.2"></script>
@@ -158,10 +161,11 @@
 <script src="keys.js?v=7.4.0"></script>
 <script src="briefing.js?v=7.5.0"></script>
 <script src="bar.js?v=5.4.1"></script>
-<script src="i18n.js?v=7.15.0"></script>
+<script src="i18n.js?v=7.21.0"></script>
 <script src="library.js?v=7.13.0"></script>
 <script src="picker.js?v=7.18.0"></script>
 <script src="account.js?v=7.15.0"></script>
+<script src="assist.js?v=7.21.0"></script>
 
   <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'));</script>
 </body>

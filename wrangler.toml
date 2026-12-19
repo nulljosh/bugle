@@ -8,3 +8,6 @@
 name = "inkpress"
 pages_build_output_dir = "web"
 compatibility_date = "2026-08-23"
+
+[ai]
+binding = "AI"   # functions/ai.js

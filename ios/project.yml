@@ -65,6 +65,7 @@ targets:
       - Sources/Shared/Models/Library.swift
       - Sources/Shared/Models/Theme.swift
       - Sources/Shared/Services/JournalFeedService.swift
+      - Sources/Shared/Services/Assist.swift
       - Sources/Shared/Services/Archive.swift
       - Sources/Shared/Services/Spotlight.swift
       - Sources/Shared/Localizable.xcstrings

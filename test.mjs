@@ -241,3 +241,48 @@ test("hero pictures ask for the big copy", () => {
 test("twice-escaped titles decode", () => {
   assert.equal(decodeEntities("iFixit&#8217;s look &amp; feel &#x2014; &#9999999;"), "iFixit’s look & feel — &#9999999;");
 });
+
+// AI helpers (functions/ai.js): only the reader's own page may ask, and whatever the model says is checked before use.
+import { onRequestPost, points, picks } from "./functions/ai.js";
+
+const said = (text) => ({ output: [{ type: "message", content: [{ text }] }] });
+function ask(body, text = "", origin = "https://bugle.jaybulb.com") {
+  const kept = new Map();
+  globalThis.caches = { default: { match: async (r) => kept.get(r.url)?.clone(), put: async (r, v) => { kept.set(r.url, v); } } };
+  const env = { AI: { calls: 0, async run() { this.calls++; return said(text); } } };
+  const send = () => onRequestPost({ request: new Request("https://bugle.jaybulb.com/ai", { method: "POST", headers: { origin }, body: JSON.stringify(body) }), env, waitUntil: () => {} });
+  return { env, send };
+}
+const story = "The council voted on Monday to keep the old bridge open. ".repeat(12);
+
+test("the AI helper answers only this site, and only real questions", async () => {
+  assert.equal((await ask({ job: "summary", text: story }, "", "https://evil.example").send()).status, 403);
+  assert.equal((await ask({ job: "summary", text: "Too short." }).send()).status, 400);
+  assert.equal((await ask({ job: "sift", rule: "", titles: ["a"] }).send()).status, 400);
+  assert.equal((await ask({ job: "write me a poem" }).send()).status, 400);
+  assert.equal((await ask({ job: "sift", rule: "x", titles: Array(41).fill("a") }).send()).status, 400);
+});
+
+test("a summary comes back as clean lines, once paid for", async () => {
+  const a = ask({ job: "summary", title: "Bridge", text: story }, "- The council voted.\n2. The bridge stays open.\nIt was Monday.");
+  assert.deepEqual((await (await a.send()).json()).points, ["The council voted.", "The bridge stays open.", "It was Monday."]);
+  await a.send();
+  assert.equal(a.env.AI.calls, 1);
+  assert.equal((await ask({ job: "summary", text: story }, "NONE").send()).status, 502);
+  assert.equal(points("One line only."), null);
+  assert.equal(points("The council voted. The bridge stays. It was Monday.").length, 3);
+});
+
+test("only plain headline numbers hide anything", async () => {
+  assert.deepEqual(picks("1, 3, 3, 9", 4), [0, 2]);
+  assert.deepEqual(picks("NONE", 4), []);
+  assert.deepEqual(picks("Headlines 1 and 2 are gossip", 4), []);
+  assert.deepEqual((await (await ask({ job: "sift", rule: "gossip", titles: ["a", "b"] }, "2").send()).json()).hide, [1]);
+});
+
+test("one address cannot ask all day", async () => {
+  const a = ask({ job: "sift", rule: "gossip", titles: ["a"] }, "NONE");
+  let last;
+  for (let i = 0; i < 152; i++) { const body = JSON.stringify({ job: "sift", rule: "gossip " + i, titles: ["a"] }); last = await onRequestPost({ request: new Request("https://bugle.jaybulb.com/ai", { method: "POST", headers: { origin: "https://bugle.jaybulb.com" }, body }), env: a.env, waitUntil: () => {} }); }
+  assert.equal(last.status, 429);
+});

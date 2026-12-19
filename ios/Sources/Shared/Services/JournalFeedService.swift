@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor
@@ -5,6 +6,9 @@ final class JournalFeedService: ObservableObject {
     @Published var entries: [JournalEntry] = [] { didSet { regroup() } }
     /// Muted outlets and words (Settings, or Mute on Home) drop out before grouping.
     var muted: [String] = [] { didSet { if muted != oldValue { regroup() } } }
+    /// Headlines the reader asked to leave out (Sift).
+    private var leftOut: Set<String> = [] { didSet { if leftOut != oldValue { regroup() } } }
+    private var sifting: AnyCancellable?
     /// The same story across outlets, grouped (Coverage.cluster); Home shows one row per story.
     @Published private(set) var stories: [Story] = []
     /// Podcast episodes, newest first. They stay out of `stories`: a daily show's "top stories in 10 minutes" is
@@ -24,6 +28,7 @@ final class JournalFeedService: ObservableObject {
     }()
 
     init() {
+        sifting = Sift.shared.$hidden.sink { [weak self] in self?.leftOut = $0 }
         // the cache loads and groups off the main thread, so launch never waits on it (it held the launch screen and
         // froze the splash); Home shows what it had a moment later
         cacheLoad = Task {
@@ -48,11 +53,11 @@ final class JournalFeedService: ObservableObject {
     /// Group into stories off the main thread (an O(n²) pass over every headline), then publish; a newer call
     /// cancels an older one, so the last list in always wins.
     private func regroup() {
-        let all = entries, muted = muted
+        let all = entries, muted = muted, leftOut = leftOut
         grouping?.cancel()
         grouping = Task {
             let (stories, episodes) = await Task.detached(priority: .userInitiated) { () -> ([Story], [JournalEntry]) in
-                let shown = all.filter { !Coverage.isMuted($0, muted) }
+                let shown = all.filter { !Coverage.isMuted($0, muted) && ($0.audioURL != nil || !leftOut.contains($0.title)) }
                 // WSJ posts one episode to two of its shows; list it once
                 var titles = Set<String>()
                 return (Coverage.cluster(shown.filter { $0.audioURL == nil }), shown.filter { $0.audioURL != nil && titles.insert($0.title).inserted })
@@ -107,6 +112,7 @@ final class JournalFeedService: ObservableObject {
         await grouping?.value   // every caller reads whole stories after a refresh (Siri, widgets, background, alerts)
         saveCache()
         Archive.keep(entries.filter { $0.audioURL == nil })
+        Sift.shared.run(entries.filter { $0.audioURL == nil }.map(\.title))
     }
 
     /// Newest first, one row per link: outlets that share a newsroom (NY Post and NY Post Opinion) carry the same one.
