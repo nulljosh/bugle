@@ -153,7 +153,6 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
   - It should not show/display unless we have a story selected
   - Sidebar needs semi translucency / Liquid Glass.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22672-1.png`, `notes/attachments/2026-11-23/22672-2.png`, `notes/attachments/2026-11-23/22672-3.png`
-- [ ] **Bugle**: Add feature for filtering news/feeds with LLMs.
 
 ## Ingested 2026-11-29
 
