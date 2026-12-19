@@ -37,6 +37,7 @@ async function refresh() {
   }));
   loading = false;
   entries = dedupe([].concat.apply([], results));
+  if (window.Sift) { Sift.note(); Sift.run(); }   // what the reader asked to leave out (assist.js)
   if (window.Timeline) Timeline.keep(entries.filter(function (e) { return !e.audio; }));
   restory();
 }
@@ -46,7 +47,7 @@ async function refresh() {
 function restory() {
   var m = window.Muted ? Muted.list() : [];
   // Episodes stay out of the news: a daily show's "top stories in 10 minutes" is not coverage. The Podcasts chip lists them.
-  var shown = entries.filter(function (e) { return !Coverage.muted(e, m); });
+  var shown = entries.filter(function (e) { return !Coverage.muted(e, m) && !(window.Sift && Sift.hides(e)); });
   stories = Coverage.cluster(shown.filter(function (e) { return !e.audio; })); storyOf = {};
   var titles = {};   // WSJ posts one episode to two of its shows; list it once
   episodes = shown.filter(function (e) { return e.audio && !titles[e.title] && (titles[e.title] = true); }).map(function (e) { return { lead: e, entries: [e], publishers: 1 }; });
@@ -169,6 +170,7 @@ function show(e) {
   if (e.audio && window.Player) Player.mount(box, e);   // the show's art, then its player, then the show notes
   var body = box.appendChild(el('div'));
   Array.prototype.forEach.call(frag.body.childNodes, function (n) { body.appendChild(document.importNode(n, true)); });
+  if (window.mountSummary && !e.audio) mountSummary(box, body, e);
   if (window.fillFullText && !e.audio) fillFullText(e, body, meta);   // an episode's show notes are its page
   var p = el('p'), a = el('a', '', 'Open original');
   a.href = e.url; a.target = '_blank'; a.rel = 'noopener noreferrer';

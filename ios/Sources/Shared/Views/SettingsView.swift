@@ -49,6 +49,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Search an outlet or a word on Home, then tap Mute to hide its stories. Swipe left to unmute.")
                 }
+                if Assist.ready { LeftOutSection() }
                 Section("Reading") {
                     Stepper(value: $textSize, in: 13...28) {
                         LabeledContent("Text size", value: "\(Int(textSize)) pt")

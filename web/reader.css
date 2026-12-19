@@ -206,3 +206,15 @@ li.swiping > .swipe-del { visibility: visible; }
 .group.links a.row { color: var(--accent); }   /* links in Settings, like the app */
 /* Right to left (Arabic, Hebrew): an English headline or story keeps its own direction and punctuation. */
 [dir="rtl"] :is(.article p, .article h2, .article h3, .article li, .article blockquote, .title, .hero h3) { unicode-bidi: plaintext; text-align: start; }
+
+/* a story in three points (assist.js) */
+.brief { margin: 0 0 var(--sp-4); }
+.brief[hidden] { display: none; }
+.brief .chip { background: color-mix(in srgb, var(--text) 7%, transparent); }
+.brief .chip:disabled { opacity: .6; cursor: default; }
+.brief .points { padding: var(--sp-4); border-radius: var(--r-group); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.brief h3 { margin: 0 0 var(--sp-2); font-size: 1em; }
+.brief ul { margin: 0; padding-inline-start: 1.1em; }
+.brief li + li { margin-top: var(--sp-2); }
+.article .brief .note { margin: var(--sp-3) 0 0; }
+.article .brief .sorry .note { margin: var(--sp-2) var(--sp-1, 4px) 0; }
