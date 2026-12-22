@@ -162,3 +162,6 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
 
 ## Ingested 2026-12-19
 - [ ] (Note "Bugle") Bug: clicking Joshua's journal in news sources opens the Wall Street Journal.
+
+## Ingested 2026-12-22
+- [ ] (Note "Bugle") Landing page refresh.
