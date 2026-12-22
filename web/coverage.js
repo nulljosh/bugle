@@ -90,10 +90,14 @@ var Coverage = (function () {
   }
   // A search: every story with an entry whose headline or outlet matches, led by that entry, so "Hacker News" shows
   // HN's copy of a story NBC also ran, never NBC's. Mirrors Coverage.search.
+  // An outlet's exact name finds only it and its desks, so "Journal" is not the Wall Street Journal.
   function search(q, stories) {
     q = q.toLowerCase();
+    var named = Object.keys(OUTLETS).some(function (k) { return k.toLowerCase() === q; });
     return stories.map(function (st) {
-      var e = st.entries.filter(function (x) { return (x.title + ' ' + x.source).toLowerCase().indexOf(q) >= 0; })[0];
+      var e = st.entries.filter(function (x) {
+        return named ? (x.source + ' ').toLowerCase().indexOf(q + ' ') === 0 : (x.title + ' ' + x.source).toLowerCase().indexOf(q) >= 0;
+      })[0];
       return e && Object.assign({}, st, { lead: e, entries: [e].concat(st.entries.filter(function (x) { return x !== e; })) });
     }).filter(Boolean);
   }

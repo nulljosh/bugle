@@ -191,9 +191,12 @@ enum Coverage {
 
     /// A search: every story with an entry whose headline or outlet matches, led by that entry, so "Hacker News"
     /// shows HN's copy of a story NBC also ran, never NBC's. Mirrors search in web/coverage.js.
+    /// An outlet's exact name finds only it and its desks, so "Journal" is not the Wall Street Journal.
     static func search(_ q: String, in stories: [Story]) -> [Story] {
-        stories.compactMap { s in
-            s.entries.first { $0.title.localizedStandardContains(q) || $0.sourceTitle.localizedStandardContains(q) }
+        let outlet = Outlet.known.keys.contains { $0.caseInsensitiveCompare(q) == .orderedSame }
+        return stories.compactMap { s in
+            s.entries.first { outlet ? "\($0.sourceTitle) ".lowercased().hasPrefix("\(q) ".lowercased())
+                : $0.title.localizedStandardContains(q) || $0.sourceTitle.localizedStandardContains(q) }
                 .map { e in Story(lead: e, entries: [e] + s.entries.filter { $0.id != e.id }) }
         }
     }
@@ -232,6 +235,8 @@ func coverageDemo() {
     assert(Coverage.pick("Popular Left", from: stories)?.isEmpty == true && Coverage.pick("BBC", from: stories) == nil)
     let post = Coverage.search("NY Post", in: stories)
     assert(post.count == 1 && post[0].lead.sourceTitle == "NY Post" && post[0].entries.count == 3, "an outlet's search leads with its own copy")
+    let papers = Coverage.cluster([e("Markets rally", "Wall Street Journal", 2), e("My week", "Journal", 1)])
+    assert(Coverage.search("Journal", in: papers).map(\.lead.sourceTitle) == ["Journal"], "Journal is not the Wall Street Journal")
     // a busy topic does not swallow its neighbours: on a tech day "apple iphone duo" is in everything
     let day = (1...9).map { e("Apple iPhone Duo review roundup part \($0)", "Macworld", Double(100 + $0)) }
     let duo = Coverage.cluster(day + [e("Apple wants to fix Safari's cramped layout on iPhone Duo", "MacRumors", 50),
