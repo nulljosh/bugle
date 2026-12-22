@@ -170,7 +170,7 @@ function show(e) {
   if (e.audio && window.Player) Player.mount(box, e);   // the show's art, then its player, then the show notes
   var body = box.appendChild(el('div'));
   Array.prototype.forEach.call(frag.body.childNodes, function (n) { body.appendChild(document.importNode(n, true)); });
-  if (window.mountSummary && !e.audio) mountSummary(box, body, e);
+  if (window.mountSummary) mountSummary(box, body, e);   // an episode's show notes are summarized, not its audio
   if (window.fillFullText && !e.audio) fillFullText(e, body, meta);   // an episode's show notes are its page
   var p = el('p'), a = el('a', '', 'Open original');
   a.href = e.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
