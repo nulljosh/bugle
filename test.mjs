@@ -106,6 +106,8 @@ test("coverage groups one story across outlets, counts newsrooms once, flags bli
   assert.equal(post[0].lead.source, "NY Post");
   assert.equal(post[0].entries.length, 3);
   assert.equal(border.lead.source, "Fox News");                    // the grouped story itself is untouched
+  const papers = Coverage.cluster([e("Markets rally", "Wall Street Journal", 2), e("My week", "Journal", 1)]);
+  assert.deepEqual(Coverage.search("Journal", papers).map((s) => s.lead.source), ["Journal"]);
 });
 
 test("outlet colors are readable in light and dark, and name real outlets", () => {
