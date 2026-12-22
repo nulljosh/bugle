@@ -112,7 +112,7 @@ struct EntryDetailView: View {
                         }
                     }
                     ToolbarItemGroup(placement: .secondaryAction) {
-                        if Assist.ready, entry.audioURL == nil, Assist.worthIt((full ?? entry).plainText) {
+                        if Assist.ready, Assist.worthIt((full ?? entry).plainText) {   // an episode's show notes, as on the web
                             Button { summing = true } label: { Label("Summarize", systemImage: "text.line.first.and.arrowtriangle.forward") }
                         }
                         Picker(selection: $readerTheme) {
