@@ -49,3 +49,40 @@ var Briefing = (function () {
   }
   return { show: show };
 })();
+
+// The Podcasts list's Summarize button: the newest episode of five shows, each in three points. It works from the show
+// notes, not the audio. Same picks as DigestView in BriefingView.swift. Uses assist.js's askAI.
+var Digest = (function () {
+  var box = null;
+  function picks(list) {   // the newest episode of each show; the list comes newest first
+    var shows = {};
+    return list.filter(function (e) { return !shows[e.source] && (shows[e.source] = true); }).slice(0, 5);
+  }
+  async function show(list) {
+    if (!box) { box = document.createElement('dialog'); box.className = 'np brief'; document.body.appendChild(box);
+      box.addEventListener('click', function (ev) { if (ev.target === box) box.close(); }); }
+    box.innerHTML = '';
+    var top = el('div', 'np-top'), done = el('button', 'done', 'Done'), ul = el('ul', 'np-q'), waiting = [];
+    done.onclick = function () { box.close(); };
+    top.appendChild(el('b', '', 'In short')); top.appendChild(done); box.appendChild(top);
+    picks(list).forEach(function (e) {
+      var li = el('li'), b = el('button', 'brief-row'), t = el('span', 't'), title = Headline.clean(e.title, e.source);
+      var text = plain((e.html || '').replace(/</g, ' <')).replace(/\s+/g, ' ').trim(), long = text.split(' ').length >= 120;   // a space, so paragraphs do not run together
+      t.appendChild(kicker(e)); t.appendChild(el('b', '', title));
+      var line = t.appendChild(el('small', '', long ? 'Summarizing\u2026' : text));   // already short: the notes themselves
+      if (long) waiting.push({ title: title, text: text, t: t, line: line });
+      b.appendChild(t); b.onclick = function () { box.close(); open(e); };   // reader.js's open
+      li.appendChild(b); ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    box.appendChild(el('p', 'note', 'From the show notes, not the audio. AI shortens the long ones.'));
+    box.showModal();
+    for (var i = 0; i < waiting.length; i++) {   // one at a time; closing the sheet stops asking
+      var w = waiting[i], d = await askAI({ job: 'summary', title: w.title, text: w.text.slice(0, 12000) });
+      if (d) { w.line.remove(); d.points.forEach(function (p) { w.t.appendChild(el('small', '', p)); }); }
+      else w.line.textContent = 'No summary this time. Try again later.';
+      if (!box.open || !ul.isConnected) return;
+    }
+  }
+  return { show: show, picks: picks };
+})();

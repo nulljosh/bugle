@@ -73,8 +73,87 @@ struct BriefingView: View {
     }
 }
 
+/// The Podcasts list's Summarize button and its sheet: the newest episode of five shows, each in three points. It works
+/// from the show notes, not the audio. Same picks as Digest in web/briefing.js.
+struct DigestButton: View {
+    let episodes: [JournalEntry]
+    let open: (JournalEntry) -> Void
+    @State private var showing = false
+
+    var body: some View {
+        Button("Summarize") { showing = true }
+            .buttonStyle(Chip())
+            .sheet(isPresented: $showing) { DigestView(episodes: DigestView.picks(episodes), open: open) }
+    }
+}
+
+struct DigestView: View {
+    let episodes: [JournalEntry]
+    let open: (JournalEntry) -> Void
+    @State private var points: [String: [String]] = [:]
+    @State private var failed: Set<String> = []
+    @Environment(\.dismiss) private var dismiss
+
+    /// The newest episode of each show, five at most; the list comes newest first.
+    static func picks(_ episodes: [JournalEntry]) -> [JournalEntry] {
+        var shows = Set<String>()
+        return Array(episodes.filter { shows.insert($0.sourceTitle).inserted }.prefix(5))
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    ForEach(episodes) { e in
+                        Button { dismiss(); open(e) } label: { row(e) }.buttonStyle(.plain)
+                    }
+                } footer: {
+                    Text("From the show notes, not the audio. AI shortens the long ones.")
+                }
+            }
+            .navigationTitle("In short")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .task(id: episodes.map(\.id)) {   // one at a time, so the first is there to read while the rest are written
+                for e in episodes where points[e.id] == nil && Assist.worthIt(e.plainText) {
+                    let answer = await Assist.summary(title: Headline.clean(e.title, source: e.sourceTitle), text: e.plainText)
+                    guard !Task.isCancelled else { return }
+                    if let answer { points[e.id] = answer } else { failed.insert(e.id) }
+                }
+            }
+        }
+        #if os(macOS)
+        .frame(minWidth: 460, minHeight: 560)
+        #endif
+    }
+
+    private func row(_ e: JournalEntry) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Kicker(entry: e, saved: false)
+            Text(Headline.clean(e.title, source: e.sourceTitle)).font(.headline)
+            Group {
+                if let lines = points[e.id] {
+                    ForEach(lines, id: \.self) { Text($0) }
+                } else if !Assist.worthIt(e.plainText) {
+                    Text(e.plainText)   // already short: the notes themselves
+                } else if failed.contains(e.id) {
+                    Text("No summary this time. Try again later.")
+                } else {
+                    Text("Summarizing…")
+                }
+            }
+            .font(.subheadline).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
 #if DEBUG
 func briefingDemo() {
+    let shows = ["A", "A", "B", "C", "D", "E", "F"].enumerated().map { JournalEntry(title: "t", url: "\($0.offset)", date: .now, htmlContent: "", sourceTitle: $0.element) }
+    assert(DigestView.picks(shows).map(\.url) == ["0", "2", "3", "4", "5"], "one episode a show, five at most")
     let e = JournalEntry(title: "t", url: "u", date: .now, htmlContent: "<p>The vote passed late on Sunday. Both sides claimed a win.</p>")
     assert(BriefingView.firstLine(e) == "The vote passed late on Sunday.", "briefing first line")
     let bc = JournalEntry(title: "t", url: "u", date: .now, htmlContent: "<p>The U.S. and B.C. agreed on Saturday. More soon.</p>")
