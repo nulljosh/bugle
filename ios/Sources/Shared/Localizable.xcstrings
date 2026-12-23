@@ -21595,6 +21595,124 @@
         }
       }
     },
+    "From the show notes, not the audio. AI shortens the long ones.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من وصف الحلقات، لا من الصوت. يختصر الذكاء الاصطناعي الطويل منها."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus den Shownotes, nicht aus dem Ton. KI kürzt die langen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De las notas del programa, no del audio. La IA acorta las largas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "D’après les notes des épisodes, pas l’audio. L’IA raccourcit les plus longues."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "מתוך תיאורי הפרקים, לא מהשמע. בינה מלאכותית מקצרת את הארוכים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "एपिसोड के विवरण से, ऑडियो से नहीं। लंबे विवरण AI छोटे करता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari catatan episode, bukan audionya. AI meringkas yang panjang."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalle note degli episodi, non dall’audio. L’IA accorcia quelle lunghe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音声ではなく番組の説明文をもとにしています。長いものはAIが短くします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오디오가 아닌 에피소드 설명을 바탕으로 합니다. 긴 설명은 AI가 줄입니다."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uit de shownotities, niet uit de audio. AI kort de lange in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na podstawie opisów odcinków, nie dźwięku. AI skraca te długie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das notas dos episódios, não do áudio. A IA encurta as longas."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По описаниям выпусков, а не по аудио. Длинные сокращает ИИ."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från avsnittens beskrivningar, inte ljudet. AI kortar de långa."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesten değil, bölüm notlarından. Uzun olanları yapay zekâ kısaltır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ phần mô tả tập, không phải âm thanh. AI rút gọn những phần dài."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自节目简介，而非音频。较长的由 AI 缩短。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自節目簡介，而非音訊。較長的由 AI 縮短。"
+          }
+        }
+      }
+    },
     "No summary this time. Try again later.": {
       "localizations": {
         "ar": {

@@ -213,6 +213,10 @@ test("briefing first line skips abbreviations", () => {
   assert.equal(firstLine("The vote passed late on Sunday. Both sides claimed a win."), "The vote passed late on Sunday.");
   assert.equal(firstLine("The U.S. and B.C. agreed on Saturday. More soon."), "The U.S. and B.C. agreed on Saturday.");
 });
+test("the podcast digest takes one episode a show, five at most", () => {
+  const list = ["A", "A", "B", "C", "D", "E", "F"].map((source, n) => ({ source, n }));
+  assert.deepEqual(Digest.picks(list).map((e) => e.n), [0, 2, 3, 4, 5]);
+});
 // A Hacker News thread keeps HN's own tags and nothing else. Same rule as HNComments.clean.
 (await import("node:vm")).runInThisContext(readFileSync(new URL("./web/hn.js", import.meta.url), "utf8"));
 test("hn comments keep only HN's tags", () => {

@@ -75,7 +75,15 @@ function renderEntries() {
   else { delete root.dataset.outlet; root.style.removeProperty('--c'); root.style.removeProperty('--cd'); }   // or unknown outlets inherit it
   renderStories(document.getElementById('entries'), shown, open, !q && document.body.dataset.layout !== 'compact',
     q === 'blindspots' ? 'No blindspots right now.' : q === 'unread' ? 'All caught up.' : Coverage.collection(q) ? 'Nothing here right now.' : loading && !shown.length ? 'Loading…' : q === 'podcasts' ? 'No episodes yet. Follow a podcast in Feeds.' : q ? 'No stories match \u201C' + q + '\u201D.' : 'No entries yet. Add a feed or pull to refresh.');
-  if (q === 'podcasts' && window.Player && episodes.length) Player.shows(episodes, document.getElementById('entries'), function (show) { document.getElementById('q').value = show; renderEntries(); });
+  if (q === 'podcasts' && window.Player && episodes.length) {
+    var list = document.getElementById('entries');
+    if (window.Digest) {   // several shows in three points each (briefing.js)
+      var sum = el('li', 'sum'), chip = sum.appendChild(el('button', 'chip', 'Summarize'));
+      chip.onclick = function () { Digest.show(episodes.map(function (st) { return st.lead; })); };
+      list.insertBefore(sum, list.firstChild);
+    }
+    Player.shows(episodes, list, function (show) { document.getElementById('q').value = show; renderEntries(); });
+  }
   if (window.renderTopics) renderTopics();
 }
 
