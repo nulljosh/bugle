@@ -11,6 +11,7 @@ struct JournalApp: App {
         readingTimeDemo()
         clockDemo()
         briefingDemo()
+        episodeAudioDemo()
         fullTextDemo()
         hnDemo()
         hiResDemo()

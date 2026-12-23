@@ -3,7 +3,7 @@
 Git tags are `bugle-vX.Y.Z`. Earlier history (as Journal, Inkpress and Coranto) is in git log.
 
 ## Unreleased
-Summarize on the Podcasts list: the newest episode of five of your shows, each in three points, on one sheet. It reads the show notes, not the audio. In the apps it needs Apple Intelligence.
+Summarize on the Podcasts list: the newest episode of five of your shows, each in three points, on one sheet. It reads the show notes first. In the apps, Summarize the Audio then listens to the episodes themselves, and Summarize on an episode's own page does the same for that one, all on your device. The apps need Apple Intelligence for this; the web reader has the show notes only.
 
 ## 7.19.0
 Bugle Pro, $1.99 a month or $14.99 a year after 3 free days: Blindspots, Popular Left, Popular Right, Both Sides and Your Reading. Every feed, podcasts, saved stories, topics and sync stay free, and anyone who had Bugle before this keeps everything.

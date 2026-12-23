@@ -26,6 +26,8 @@
 	<string>public.app-category.news</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Bugle listens to a podcast episode's audio to summarize it when you ask. It happens on your device.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>com.nulljosh.journal.story</string>
