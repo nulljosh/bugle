@@ -140,7 +140,7 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
 - 2026-08-10 1.0.3, new icon, loading indicator.
 
 ## Ingested 2026-10-30
-- [ ] (11-01: iOS and web readers already show lead photos and inline images; Q: which story or screen is missing them?) Needs photo support etc. in the reader.
+- [x] (Full-text articles now keep their inline photos, in the apps and on the web.) Needs photo support etc. in the reader.
 
 ## Ingested 2026-11-07
   Done 2026-11-07: ~200 names probed (all plain news words taken); Joshua kept Bugles. iOS 7.18.4 draft exists, name Bugles.

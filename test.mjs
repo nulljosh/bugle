@@ -243,6 +243,16 @@ test("hero pictures ask for the big copy", () => {
   assert.equal(HiRes.upsize("https://example.com/a.jpg"), "https://example.com/a.jpg");
   assert.equal(HiRes.widest(["x?width=700&fit=max", "x?width=1065&fit=max", "x?width=140"]), "x?width=1065&fit=max");
 });
+// Photos inside a full-text story, same rules as FullText.swift.
+(await import("node:vm")).runInThisContext(readFileSync(new URL("./web/fulltext.js", import.meta.url), "utf8"));
+test("full text takes a figure's real picture and knows the lead at any size", () => {
+  assert.equal(figurePicture(["data:image/gif;base64,R0", "/placeholder.png", "/a.jpg?w=1"], "https://x.com/news/s"), "https://x.com/a.jpg?w=1");
+  assert.equal(figurePicture(["http://x.com/a.jpg"], "https://x.com/s"), "https://x.com/a.jpg");
+  assert.equal(figurePicture(["javascript:alert(1)"], "https://x.com/s"), "");
+  assert.equal(pictureKey("https://ichef.bbci.co.uk/ace/standard/976/cps/a.jpg"), pictureKey("https://ichef.bbci.co.uk/news/480/cps/a.jpg.webp"));
+  assert.equal(pictureKey("https://x.com/up/a-300x200.jpg"), pictureKey("https://x.com/up/a.jpg?w=1024"));
+  assert.notEqual(pictureKey("https://x.com/image?url=a.jpg"), pictureKey("https://x.com/image?url=b.jpg"));
+});
 // Titles a feed escaped twice decode, same as String.decodingEntities.
 test("twice-escaped titles decode", () => {
   assert.equal(decodeEntities("iFixit&#8217;s look &amp; feel &#x2014; &#9999999;"), "iFixit’s look & feel — &#9999999;");
