@@ -50,6 +50,8 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Bugle uses your rough location once to pick your city for Local news. It stays on your device.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Bugle listens to a podcast episode's audio to summarize it when you ask. It happens on your device.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>com.nulljosh.journal.story</string>

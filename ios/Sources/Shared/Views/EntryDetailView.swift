@@ -70,7 +70,7 @@ struct EntryDetailView: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { if entry.audioURL != nil { EpisodeBar(player: player, entry: entry, tint: art) } }
             .handsOff(entry)
-            .sheet(isPresented: $summing) { SummaryView(title: Headline.clean(entry.title, source: entry.sourceTitle), text: (full ?? entry).plainText) }
+            .sheet(isPresented: $summing) { summary }
             .sheet(isPresented: $showCoverage) { if let story { CoverageView(story: story, library: library) } }
             .toolbar {
                 if let url = URL(string: entry.url) {
@@ -112,7 +112,7 @@ struct EntryDetailView: View {
                         }
                     }
                     ToolbarItemGroup(placement: .secondaryAction) {
-                        if Assist.ready, Assist.worthIt((full ?? entry).plainText) {   // an episode's show notes, as on the web
+                        if Assist.ready, entry.audioURL != nil || Assist.worthIt((full ?? entry).plainText) {   // an episode has its audio
                             Button { summing = true } label: { Label("Summarize", systemImage: "text.line.first.and.arrowtriangle.forward") }
                         }
                         Picker(selection: $readerTheme) {
@@ -127,6 +127,13 @@ struct EntryDetailView: View {
                 }
             }
             .translates(Headline.clean(entry.title, source: entry.sourceTitle) + "\n\n" + (full ?? entry).plainText, isPresented: $translating)
+    }
+
+    /// The story in three points; an episode from its audio, or its show notes when that fails.
+    private var summary: SummaryView {
+        var view = SummaryView(title: Headline.clean(entry.title, source: entry.sourceTitle), text: (full ?? entry).plainText)
+        if entry.audioURL != nil { view.audio = { await EpisodeAudio.summary(entry) } }
+        return view
     }
 
     #if os(iOS)

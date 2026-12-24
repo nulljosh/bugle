@@ -73,8 +73,9 @@ struct BriefingView: View {
     }
 }
 
-/// The Podcasts list's Summarize button and its sheet: the newest episode of five shows, each in three points. It works
-/// from the show notes, not the audio. Same picks as Digest in web/briefing.js.
+/// The Podcasts list's Summarize button and its sheet: the newest episode of five shows, each in three points. It starts
+/// from the show notes; Summarize the Audio works through the episodes themselves, asked for because it downloads all
+/// five. Same picks as Digest in web/briefing.js, which has only the notes.
 struct DigestButton: View {
     let episodes: [JournalEntry]
     let open: (JournalEntry) -> Void
@@ -92,6 +93,10 @@ struct DigestView: View {
     let open: (JournalEntry) -> Void
     @State private var points: [String: [String]] = [:]
     @State private var failed: Set<String> = []
+    /// The reader asked for the audio; which episodes it worked for (true) or not, and the one being heard now.
+    @State private var audio = false
+    @State private var heard: [String: Bool] = [:]
+    @State private var hearing: String?
     @Environment(\.dismiss) private var dismiss
 
     /// The newest episode of each show, five at most; the list comes newest first.
@@ -108,7 +113,12 @@ struct DigestView: View {
                         Button { dismiss(); open(e) } label: { row(e) }.buttonStyle(.plain)
                     }
                 } footer: {
-                    Text("From the show notes, not the audio. AI shortens the long ones.")
+                    if !audio { Text("From the show notes, not the audio. AI shortens the long ones.") }
+                }
+                Section {
+                    Button("Summarize the Audio") { audio = true }.disabled(audio)
+                } footer: {
+                    Text("Downloads each episode and listens to it on this device. This can take a few minutes each. Keep this open.")
                 }
             }
             .navigationTitle("In short")
@@ -116,7 +126,15 @@ struct DigestView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .task(id: episodes.map(\.id)) {   // one at a time, so the first is there to read while the rest are written
+            .task(id: episodes.map(\.id) + [audio ? "audio" : "notes"]) {   // one at a time, so the first is there to read while the rest are written
+                for e in episodes where audio && heard[e.id] == nil {
+                    hearing = e.id
+                    let answer = await EpisodeAudio.summary(e)
+                    guard !Task.isCancelled else { return }
+                    if let answer { points[e.id] = answer }
+                    heard[e.id] = answer != nil
+                }
+                hearing = nil
                 for e in episodes where points[e.id] == nil && Assist.worthIt(e.plainText) {
                     let answer = await Assist.summary(title: Headline.clean(e.title, source: e.sourceTitle), text: e.plainText)
                     guard !Task.isCancelled else { return }
@@ -145,6 +163,11 @@ struct DigestView: View {
                 }
             }
             .font(.subheadline).foregroundStyle(.secondary)
+            if hearing == e.id {
+                Text("Listening to the episode…").font(.caption).foregroundStyle(Color.bugleAccent)
+            } else if let worked = heard[e.id] {
+                Text(worked ? "Written by AI from the audio." : "The audio did not work this time.").font(.caption).foregroundStyle(.secondary)
+            }
         }
         .padding(.vertical, 4)
     }

@@ -27,7 +27,7 @@ A refresh fetches every followed feed at once, parses each into entries tagged w
 | `Sources/Shared/Services/Listen.swift` | Read a story aloud with the system voice |
 | `Sources/Shared/Views/BriefingView.swift` | The Briefing: today's five, numbered, first lines, minutes, Listen |
 | `Sources/Shared/Views/NowPlayingView.swift` | Now Playing from the mini player: Up Next to reorder and remove, controls, AirPlay |
-| `Sources/Shared/Services/Downloads.swift` | Save an episode for offline; played downloads are removed |
+| `Sources/Shared/Services/Downloads.swift` | Save an episode for offline; played downloads are removed. `EpisodeAudio` turns an episode's speech into text on the device for its summary |
 | `Sources/Shared/Services/Player.swift` | The one podcast player (`Player.shared`): Up Next, speed, skips, lock screen, resume. `EpisodeBar` and `MiniPlayer` live in `EntryDetailView` |
 | `Sources/Shared/Services/Intents.swift` | Siri and Shortcuts: Top Stories |
 | `Sources/Shared/Services/PreviewImage.swift` | An article's own `og:image` when the feed has no picture |

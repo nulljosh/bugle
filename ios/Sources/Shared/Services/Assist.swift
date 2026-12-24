@@ -18,11 +18,13 @@ enum Assist {
     /// Long enough to be worth three points: a blurb is already short. Same rule as mountSummary in web/assist.js.
     static func worthIt(_ text: String) -> Bool { text.split(whereSeparator: \.isWhitespace).count >= 120 }
 
-    static func summary(title: String, text: String) async -> [String]? {
+    /// `episode`: the text is what was said in a podcast (EpisodeAudio in Downloads.swift), not a written story.
+    static func summary(title: String, text: String, episode: Bool = false) async -> [String]? {
         #if canImport(FoundationModels)
         if #available(iOS 26.0, macOS 26.0, *) {
+            let what = episode ? "podcast episode, from what was said in it, leaving out the adverts," : "news story"
             let session = LanguageModelSession(instructions: """
-            You summarize one news story for a reader in a hurry. Write exactly three short sentences, each on its own line, in the language the story is written in. \
+            You summarize one \(what) for a reader in a hurry. Write exactly three short sentences, each on its own line, in the language the story is written in. \
             Use only what the story says. Keep its names, numbers and doubts exactly: if the story says "may" or "police say", so do you. \
             Add no opinion, no background and no advice. Plain text only: no heading, no bullets, no numbering.
             """)
@@ -146,8 +148,12 @@ struct LeftOutSection: View {
 struct SummaryView: View {
     let title: String
     let text: String
+    /// An episode's points from its audio, tried before the text (its show notes).
+    var audio: (() async -> [String]?)? = nil
     @State private var points: [String]?
     @State private var failed = false
+    /// Working from the audio, or the points came from it.
+    @State private var hearing = false
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -164,7 +170,11 @@ struct SummaryView: View {
                 } header: {
                     Text(title)
                 } footer: {
-                    if points != nil { Text("Written by AI from this story. Check the story itself.") }
+                    if hearing {
+                        Text(points == nil ? "Listening to the whole episode. This can take a few minutes." : "Written by AI from the episode's audio. Check the episode itself.")
+                    } else if points != nil {
+                        Text("Written by AI from this story. Check the story itself.")
+                    }
                 }
             }
             .navigationTitle("In short")
@@ -173,7 +183,13 @@ struct SummaryView: View {
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .task {
-                points = await Assist.summary(title: title, text: text)
+                if let audio {
+                    hearing = true
+                    points = await audio()
+                    guard !Task.isCancelled else { return }
+                    hearing = points != nil
+                }
+                if points == nil, Assist.worthIt(text) { points = await Assist.summary(title: title, text: text) }
                 failed = points == nil
             }
         }

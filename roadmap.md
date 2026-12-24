@@ -157,7 +157,7 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
 ## Ingested 2026-11-29
 
 ## Ingested 2026-12-17
-- [ ] (Summarize on the Podcasts list does five shows at once from their show notes. Left: summaries from the audio itself.) (Note "Bugle") Automatic podcast summarizer? We listen to a bunch of podcasts daily and would love a summary of a few.
+- [ ] (Summarize on the Podcasts list does five shows at once from their show notes, and in the apps from the audio itself. Left: the web reader has the show notes only.) (Note "Bugle") Automatic podcast summarizer? We listen to a bunch of podcasts daily and would love a summary of a few.
 - [ ] (Note "Bugle Blackcomb Atlin") App names only, no detail. Question: which job was this for?
 
 ## Ingested 2026-12-19
