@@ -217,6 +217,31 @@ test("the podcast digest takes one episode a show, five at most", () => {
   const list = ["A", "A", "B", "C", "D", "E", "F"].map((source, n) => ({ source, n }));
   assert.deepEqual(Digest.picks(list).map((e) => e.n), [0, 2, 3, 4, 5]);
 });
+test("an episode's transcript: captions before a web page, words only", () => {
+  const node = (...els) => ({ getElementsByTagName: () => els.map((a) => ({ getAttribute: (k) => a[k] ?? null })) });
+  const page = { url: "https://x.com/t.html", type: "text/html" }, vtt = { url: "http://x.com/t.vtt", type: "text/vtt" };
+  assert.equal(transcriptFor(node(page, vtt), "https://x.com/"), "https://x.com/t.vtt");
+  assert.equal(transcriptFor(node(page), "https://x.com/"), "https://x.com/t.html");
+  assert.equal(transcriptFor(node({ url: "https://x.com/t.pdf", type: "application/pdf" }), "https://x.com/"), "");
+  assert.equal(transcriptFor(node(), "https://x.com/"), "");
+  assert.equal(transcriptText("WEBVTT\n\n1\n00:00:01.000 --> 00:00:03.000\n<v Ann>Hello &amp; welcome\n\n00:03.000 --> 00:05.000\nto the show."), "Hello & welcome to the show.");
+  assert.equal(transcriptText("1\r\n00:00:01,000 --> 00:00:03,000\r\nIn 2026\r\n\r\n2\r\n00:00:03,000 --> 00:00:05,000\r\nit rained."), "In 2026 it rained.");
+  assert.equal(transcriptText('{"segments":[{"body":"One"},{"body":"two."}]}'), "One two.");
+  assert.equal(transcriptText("<html><head><title>x</title></head><body><p>Hi</p><p>there.</p></body></html>"), "Hi there.");
+});
+test("a long transcript is summarized in parts, then as a whole", async () => {
+  const asked = [], e = { title: "Bridges", source: "Show", transcript: "https://x.com/t.txt" };
+  globalThis.askAI = async (body) => { asked.push(body); return { points: ["Point one.", "Point two."] }; };
+  globalThis.fetch = async () => new Response("They talked about the old bridge. ".repeat(800));   // about 27,000 characters
+  assert.deepEqual(await episodeSummary(e, () => true), ["Point one.", "Point two."]);
+  assert.equal(asked.length, 4);
+  assert.ok(asked.every((a) => a.episode && a.text.length <= 12000));
+  assert.equal(await episodeSummary(e, () => false), null);   // the sheet was closed
+  assert.equal(asked.length, 4);
+  assert.equal(await episodeSummary({ title: "No transcript" }, () => true), null);
+  globalThis.fetch = async () => new Response("gone", { status: 404 });
+  assert.equal(await episodeSummary(e, () => true), null);
+});
 // A Hacker News thread keeps HN's own tags and nothing else. Same rule as HNComments.clean.
 (await import("node:vm")).runInThisContext(readFileSync(new URL("./web/hn.js", import.meta.url), "utf8"));
 test("hn comments keep only HN's tags", () => {
