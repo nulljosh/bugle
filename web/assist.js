@@ -10,16 +10,20 @@ function mountSummary(box, body, e) {
   btn.type = 'button'; out.setAttribute('aria-live', 'polite');
   wrap.appendChild(btn); wrap.appendChild(out); box.insertBefore(wrap, body);
   function long() { return body.textContent.trim().split(/\s+/).length >= 120; }   // a blurb is already short
-  wrap.hidden = !long();
-  new MutationObserver(function () { wrap.hidden = !long(); }).observe(body, { childList: true });   // the full text lands later
-  btn.onclick = function () {
+  wrap.hidden = !e.transcript && !long();
+  new MutationObserver(function () { wrap.hidden = !e.transcript && !long(); }).observe(body, { childList: true });   // the full text lands later
+  btn.onclick = async function () {
     btn.disabled = true; btn.textContent = 'Summarizing\u2026'; out.textContent = '';
-    askAI({ job: 'summary', title: e.title, text: body.textContent.replace(/\s+/g, ' ').trim().slice(0, 12000) }).then(function (d) {
+    var going = function () { return wrap.isConnected && current === e; };
+    var spoken = await episodeSummary(e, going);   // an episode's transcript first (briefing.js), then its show notes
+    if (!spoken && e.transcript && !going()) { btn.disabled = false; btn.textContent = 'Summarize'; return; }
+    (spoken ? Promise.resolve({ points: spoken }) : !long() ? Promise.resolve(null)
+      : askAI({ job: 'summary', title: e.title, text: body.textContent.replace(/\s+/g, ' ').trim().slice(0, 12000) })).then(function (d) {
       if (!d) { btn.disabled = false; btn.textContent = 'Summarize'; out.className = 'sorry'; out.appendChild(el('p', 'note', 'No summary this time. Try again later.')); return; }
       btn.remove(); out.className = 'points';
       out.appendChild(el('h3', '', 'In short'));
       var ul = out.appendChild(el('ul')); d.points.forEach(function (p) { ul.appendChild(el('li', '', p)); });
-      out.appendChild(el('p', 'note', 'Written by AI from this story. Check the story itself.'));
+      out.appendChild(el('p', 'note', spoken ? 'Written by AI from the transcript. Check the episode itself.' : 'Written by AI from this story. Check the story itself.'));
     });
   };
 }

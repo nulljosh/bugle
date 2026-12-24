@@ -50,8 +50,34 @@ var Briefing = (function () {
   return { show: show };
 })();
 
-// The Podcasts list's Summarize button: the newest episode of five shows, each in three points. It works from the show
-// notes, not the audio. Same picks as DigestView in BriefingView.swift. Uses assist.js's askAI.
+// An episode in three points from the transcript its show shares; null when there is none or it did not work, and the
+// caller falls back to the show notes. A long one is shortened in parts, then the parts' points together, like
+// EpisodeAudio in Downloads.swift. `going` says whether anyone is still waiting. Uses assist.js's askAI.
+async function episodeSummary(e, going) {
+  if (!e.transcript) return null;
+  var MOST = 12000, text = '', d;
+  var ask = function (t) { return askAI({ job: 'summary', episode: true, title: Headline.clean(e.title, e.source), text: t }); };
+  try { var r = await fetch('/feed?url=' + encodeURIComponent(e.transcript)); if (r.ok) text = transcriptText(await r.text()); } catch (err) {}
+  if (text.split(' ').length < 120) return null;
+  while (text.length > MOST) {
+    var count = Math.ceil(text.length / MOST), size = Math.ceil(text.length / count), lines = [], done = 0;   // even parts, so the last is not a scrap
+    if (count > 20) return null;   // ponytail: past about four hours of talk, which would use up the day's questions
+    for (var i = 0; i < count; i++) {
+      if (!going()) return null;
+      d = await ask(text.slice(i * size, (i + 1) * size));
+      if (d) { lines = lines.concat(d.points); done++; }
+    }
+    var shorter = lines.join('\n');
+    if (done * 2 <= count || shorter.length >= text.length) return null;   // too much missing to call it the episode
+    text = shorter;
+  }
+  if (!going()) return null;
+  d = await ask(text);
+  return d && d.points;
+}
+
+// The Podcasts list's Summarize button: the newest episode of five shows, each in three points. It works from the
+// show's transcript when there is one, otherwise from the show notes. Same picks as DigestView in BriefingView.swift.
 var Digest = (function () {
   var box = null;
   function picks(list) {   // the newest episode of each show; the list comes newest first
@@ -69,19 +95,28 @@ var Digest = (function () {
       var li = el('li'), b = el('button', 'brief-row'), t = el('span', 't'), title = Headline.clean(e.title, e.source);
       var text = plain((e.html || '').replace(/</g, ' <')).replace(/\s+/g, ' ').trim(), long = text.split(' ').length >= 120;   // a space, so paragraphs do not run together
       t.appendChild(kicker(e)); t.appendChild(el('b', '', title));
-      var line = t.appendChild(el('small', '', long ? 'Summarizing\u2026' : text));   // already short: the notes themselves
-      if (long) waiting.push({ title: title, text: text, t: t, line: line });
+      var line = t.appendChild(el('small', '', long || e.transcript ? 'Summarizing\u2026' : text));   // already short: the notes themselves
+      if (long || e.transcript) waiting.push({ e: e, title: title, text: text, long: long, t: t, line: line });
       b.appendChild(t); b.onclick = function () { box.close(); open(e); };   // reader.js's open
       li.appendChild(b); ul.appendChild(li);
     });
     box.appendChild(ul);
-    box.appendChild(el('p', 'note', 'From the show notes, not the audio. AI shortens the long ones.'));
+    box.appendChild(el('p', 'note', waiting.some(function (w) { return w.e.transcript; })
+      ? 'From the transcript when a show shares one, otherwise from the show notes. AI shortens the long ones.'
+      : 'From the show notes, not the audio. AI shortens the long ones.'));
     box.showModal();
+    var going = function () { return box.open && ul.isConnected; };
     for (var i = 0; i < waiting.length; i++) {   // one at a time; closing the sheet stops asking
-      var w = waiting[i], d = await askAI({ job: 'summary', title: w.title, text: w.text.slice(0, 12000) });
-      if (d) { w.line.remove(); d.points.forEach(function (p) { w.t.appendChild(el('small', '', p)); }); }
-      else w.line.textContent = 'No summary this time. Try again later.';
-      if (!box.open || !ul.isConnected) return;
+      var w = waiting[i], points = await episodeSummary(w.e, going), spoken = !!points;
+      if (!going()) return;
+      if (!points && w.long) {
+        var d = await askAI({ job: 'summary', title: w.title, text: w.text.slice(0, 12000) });
+        points = d && d.points;
+      }
+      if (points) { w.line.remove(); points.forEach(function (p) { w.t.appendChild(el('small', '', p)); }); }
+      else w.line.textContent = w.long || !w.text ? 'No summary this time. Try again later.' : w.text;
+      if (spoken) w.t.appendChild(el('small', '', 'Written by AI from the transcript.'));
+      if (!going()) return;
     }
   }
   return { show: show, picks: picks };

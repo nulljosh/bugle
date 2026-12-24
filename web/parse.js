@@ -113,6 +113,29 @@ function audioFor(node, link) {
   }
   return '';
 }
+// The transcript a show shares with an episode, <podcast:transcript>: captions or plain words before a web page, which
+// carries its menus too. '' when there is none. Web only: the apps listen to the audio itself.
+function transcriptFor(node, link) {
+  var els = Array.prototype.slice.call(node.getElementsByTagName('podcast:transcript')), page = '';
+  for (var i = 0; i < els.length; i++) {
+    var type = els[i].getAttribute('type') || '', u = resolveImage(els[i].getAttribute('url'), link).replace(/^http:/, 'https:');
+    if (u && /vtt|srt|subrip|json|plain/i.test(type)) return u;
+    if (/html/i.test(type)) page = page || u;
+  }
+  return page;
+}
+// Only the words of a transcript file: WebVTT, SRT, the podcast JSON kind, a web page or plain text.
+function transcriptText(raw) {
+  raw = raw.replace(/^\uFEFF/, '').trim();
+  if (raw[0] === '{') {
+    try { return (JSON.parse(raw).segments || []).map(function (s) { return s.body || ''; }).join(' ').replace(/\s+/g, ' ').trim(); } catch (e) { return ''; }
+  }
+  var time = /^\s*[\d:.,]+\s+-->\s/;
+  var said = raw.replace(/<(script|style|head)\b[\s\S]*?<\/\1>/gi, ' ').split(/\r\n|\r|\n/).filter(function (l, i, all) {
+    return !time.test(l) && !time.test(all[i + 1] || '') && !/^WEBVTT/.test(l);   // the line above a time is the caption's number
+  }).join(' ');
+  return decodeEntities(said.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+}
 // <itunes:duration> as seconds: "1:02:03", "16:40" or "1000"; 0 when there is none. Same as FeedParser.seconds.
 function seconds(s) {
   var parts = String(s || '').trim().split(':');
@@ -138,6 +161,7 @@ function parse(xml, source) {
       html: html,
       image: sharpen(imageFor(n, html, link)),
       audio: audio,
+      transcript: audio ? transcriptFor(n, link) : '',
       seconds: audio ? seconds(tagText(n, 'itunes:duration')) : 0,
       source: source
     };

@@ -7,7 +7,7 @@ var Player = (function () {
   audio.preload = 'none';
   var read = function (k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   var write = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  var keep = function (e) { return { title: e.title, url: e.url, date: e.date, source: e.source, image: e.image, audio: e.audio, seconds: e.seconds, html: e.html }; };
+  var keep = function (e) { return { title: e.title, url: e.url, date: e.date, source: e.source, image: e.image, audio: e.audio, transcript: e.transcript, seconds: e.seconds, html: e.html }; };
   var revive = function (e) { if (e) e.date = new Date(e.date); return e; };
   var cur = revive(read('bugle.playing')), queue = (read('bugle.queue') || []).map(revive);
   if (cur) audio.src = cur.audio;   // the last episode comes back paused where you left it
