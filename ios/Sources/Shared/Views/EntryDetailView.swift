@@ -137,7 +137,7 @@ struct EntryDetailView: View {
     }
 
     #if os(iOS)
-    private static let stepPlacement =ToolbarItemPlacement.topBarLeading
+    private static let stepPlacement = ToolbarItemPlacement.topBarLeading
     #else
     private static let stepPlacement = ToolbarItemPlacement.primaryAction
     #endif
