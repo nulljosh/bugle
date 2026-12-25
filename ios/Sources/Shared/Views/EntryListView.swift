@@ -208,6 +208,10 @@ struct EntryListView: View {
         let shown = self.shown
         // The hero is the newest story with a picture among the first few; everything else is a row.
         let hero = q.isEmpty && !compact ? shown.prefix(5).first { $0.lead.imageURL != nil } : nil
+        // The podcast summary may open by itself: feeds in, this list in front, no story or sheet over it.
+        let searching = title == "Search"
+        let inFront = tab == (searching ? 3 : 0) && ((split && !searching) || path.wrappedValue.isEmpty)
+        let digestReady = inFront && feed.loadedOnce && !feed.isLoading && !nowPlaying && !briefing && !pickTopics
         return List {
             if inline { SearchField(text: $query).listRowSeparator(.hidden) }
             // Searching for a word that is not an outlet offers to follow it.
@@ -217,7 +221,7 @@ struct EntryListView: View {
             if q.caseInsensitiveCompare(Coverage.podcasts) == .orderedSame && !feed.episodes.isEmpty {
                 ShowsRow(episodes: feed.episodes) { query = $0 }
                 if Assist.ready {
-                    DigestButton(episodes: feed.episodes) { tab = 0; self.path = [$0] }
+                    DigestButton(episodes: feed.episodes, ready: digestReady) { tab = 0; self.path = [$0] }
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 16, trailing: 20)).listRowSeparator(.hidden)
                 }
             }

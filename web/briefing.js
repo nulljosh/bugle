@@ -79,7 +79,14 @@ async function episodeSummary(e, going) {
 // The Podcasts list's Summarize button: the newest episode of five shows, each in three points. It works from the
 // show's transcript when there is one, otherwise from the show notes. Same picks as DigestView in BriefingView.swift.
 var Digest = (function () {
-  var box = null;
+  var box = null, DAILY = 'bugle.digestDaily', DAY = 'bugle.digestDay', seen = '';   // seen: the day it last opened, kept here too in case storage is full
+  function daily() { try { return localStorage.getItem(DAILY) === '1'; } catch (e) { return false; } }
+  function due() {   // asked for every day, and not opened yet today
+    var today = new Date().toDateString();
+    try { return daily() && seen !== today && localStorage.getItem(DAY) !== today; } catch (e) { return false; }
+  }
+  function opened() { seen = new Date().toDateString(); try { localStorage.setItem(DAY, seen); } catch (e) {} }
+  function auto(list) { if (due() && !document.querySelector('dialog[open]')) show(list); }
   function picks(list) {   // the newest episode of each show; the list comes newest first
     var shows = {};
     return list.filter(function (e) { return !shows[e.source] && (shows[e.source] = true); }).slice(0, 5);
@@ -104,7 +111,14 @@ var Digest = (function () {
     box.appendChild(el('p', 'note', waiting.some(function (w) { return w.e.transcript; })
       ? 'From the transcript when a show shares one, otherwise from the show notes. AI shortens the long ones.'
       : 'From the show notes, not the audio. AI shortens the long ones.'));
-    box.showModal();
+    var every = el('ul', 'np-q'), pick = every.appendChild(el('li')).appendChild(el('label', 'brief-row')), tick = el('input');
+    tick.type = 'checkbox'; tick.checked = daily();
+    tick.onchange = function () { try { localStorage.setItem(DAILY, tick.checked ? '1' : ''); } catch (e) {} };
+    pick.appendChild(el('span', 't', 'Summarize every day')); pick.appendChild(tick);
+    every.style.marginTop = 'var(--sp-5)'; every.style.marginBottom = '0';
+    box.appendChild(every);
+    box.appendChild(el('p', 'note', 'Opens this by itself the first time you open Podcasts each day.'));
+    box.showModal(); opened();
     var going = function () { return box.open && ul.isConnected; };
     for (var i = 0; i < waiting.length; i++) {   // one at a time; closing the sheet stops asking
       var w = waiting[i], points = await episodeSummary(w.e, going), spoken = !!points;
@@ -119,5 +133,5 @@ var Digest = (function () {
       if (!going()) return;
     }
   }
-  return { show: show, picks: picks };
+  return { show: show, picks: picks, auto: auto, due: due, opened: opened };
 })();
