@@ -78,12 +78,24 @@ struct BriefingView: View {
 /// five. Same picks as Digest in web/briefing.js, which has only the notes.
 struct DigestButton: View {
     let episodes: [JournalEntry]
+    /// The list is on screen and its shows have loaded, so the sheet may open by itself.
+    let ready: Bool
     let open: (JournalEntry) -> Void
     @State private var showing = false
+    @AppStorage("digestDaily") private var daily = false
+    /// When the sheet last opened, in seconds since 2001.
+    @AppStorage("digestShown") private var shown = 0.0
+
+    /// Asked for every day, and not opened yet today. Same rule as due in web/briefing.js.
+    static func due(daily: Bool, shown: Double) -> Bool {
+        daily && !Calendar.current.isDateInToday(Date(timeIntervalSinceReferenceDate: shown))
+    }
 
     var body: some View {
         Button("Summarize") { showing = true }
             .buttonStyle(Chip())
+            .onChange(of: ready, initial: true) { if ready, Self.due(daily: daily, shown: shown) { showing = true } }
+            .onChange(of: showing) { if showing { shown = Date.now.timeIntervalSinceReferenceDate } }
             .sheet(isPresented: $showing) { DigestView(episodes: DigestView.picks(episodes), open: open) }
     }
 }
@@ -97,6 +109,7 @@ struct DigestView: View {
     @State private var audio = false
     @State private var heard: [String: Bool] = [:]
     @State private var hearing: String?
+    @AppStorage("digestDaily") private var daily = false
     @Environment(\.dismiss) private var dismiss
 
     /// The newest episode of each show, five at most; the list comes newest first.
@@ -119,6 +132,11 @@ struct DigestView: View {
                     Button("Summarize the Audio") { audio = true }.disabled(audio)
                 } footer: {
                     Text("Downloads each episode and listens to it on this device. This can take a few minutes each. Keep this open.")
+                }
+                Section {
+                    Toggle("Summarize every day", isOn: $daily)
+                } footer: {
+                    Text("Opens this by itself the first time you open Podcasts each day.")
                 }
             }
             .navigationTitle("In short")
@@ -177,6 +195,8 @@ struct DigestView: View {
 func briefingDemo() {
     let shows = ["A", "A", "B", "C", "D", "E", "F"].enumerated().map { JournalEntry(title: "t", url: "\($0.offset)", date: .now, htmlContent: "", sourceTitle: $0.element) }
     assert(DigestView.picks(shows).map(\.url) == ["0", "2", "3", "4", "5"], "one episode a show, five at most")
+    let now = Date.now.timeIntervalSinceReferenceDate
+    assert(DigestButton.due(daily: true, shown: 0) && !DigestButton.due(daily: true, shown: now) && !DigestButton.due(daily: false, shown: 0), "the digest opens by itself once a day, only when asked to")
     let e = JournalEntry(title: "t", url: "u", date: .now, htmlContent: "<p>The vote passed late on Sunday. Both sides claimed a win.</p>")
     assert(BriefingView.firstLine(e) == "The vote passed late on Sunday.", "briefing first line")
     let bc = JournalEntry(title: "t", url: "u", date: .now, htmlContent: "<p>The U.S. and B.C. agreed on Saturday. More soon.</p>")

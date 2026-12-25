@@ -217,6 +217,20 @@ test("the podcast digest takes one episode a show, five at most", () => {
   const list = ["A", "A", "B", "C", "D", "E", "F"].map((source, n) => ({ source, n }));
   assert.deepEqual(Digest.picks(list).map((e) => e.n), [0, 2, 3, 4, 5]);
 });
+test("the podcast digest opens by itself once a day, only when asked to", () => {
+  const kept = new Map(), before = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => { kept.set(k, v); } } });
+  try {
+    assert.equal(Digest.due(), false);   // off until asked for
+    kept.set("bugle.digestDaily", "1");
+    kept.set("bugle.digestDay", "Mon Jan 01 2024");
+    assert.equal(Digest.due(), true);
+    Digest.opened();
+    assert.equal(Digest.due(), false);
+  } finally {
+    if (before) Object.defineProperty(globalThis, "localStorage", before); else delete globalThis.localStorage;
+  }
+});
 test("an episode's transcript: captions before a web page, words only", () => {
   const node = (...els) => ({ getElementsByTagName: () => els.map((a) => ({ getAttribute: (k) => a[k] ?? null })) });
   const page = { url: "https://x.com/t.html", type: "text/html" }, vtt = { url: "http://x.com/t.vtt", type: "text/vtt" };

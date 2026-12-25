@@ -83,6 +83,8 @@ function renderEntries() {
       list.insertBefore(sum, list.firstChild);
     }
     Player.shows(episodes, list, function (show) { document.getElementById('q').value = show; renderEntries(); });
+    // once a day by itself, when the reader asked for that and every show has loaded
+    if (window.Digest && !loading && !document.getElementById('home').hidden) Digest.auto(episodes.map(function (st) { return st.lead; }));
   }
   if (window.renderTopics) renderTopics();
 }
