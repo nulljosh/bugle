@@ -74,8 +74,8 @@ struct BriefingView: View {
 }
 
 /// The Podcasts list's Summarize button and its sheet: the newest episode of five shows, each in three points. It starts
-/// from the show notes; Summarize the Audio works through the episodes themselves, asked for because it downloads all
-/// five. Same picks as Digest in web/briefing.js, which has only the notes.
+/// from the show notes; Summarize the Audio works through the episodes themselves, asked for (once, or every day)
+/// because it downloads all five. Same picks as Digest in web/briefing.js, which has only the notes.
 struct DigestButton: View {
     let episodes: [JournalEntry]
     /// The list is on screen and its shows have loaded, so the sheet may open by itself.
@@ -105,12 +105,18 @@ struct DigestView: View {
     let open: (JournalEntry) -> Void
     @State private var points: [String: [String]] = [:]
     @State private var failed: Set<String> = []
-    /// The reader asked for the audio; which episodes it worked for (true) or not, and the one being heard now.
-    @State private var audio = false
+    /// The reader tapped for the audio; which episodes it worked for (true) or not, and the one being heard now.
+    @State private var asked = false
     @State private var heard: [String: Bool] = [:]
     @State private var hearing: String?
     @AppStorage("digestDaily") private var daily = false
+    /// The daily summary starts on the audio without a tap, on Wi-Fi only.
+    @AppStorage("digestAudio") private var dailyAudio = false
     @Environment(\.dismiss) private var dismiss
+
+    private var audio: Bool { asked || (daily && dailyAudio) }
+    /// Nothing for the button to do: already asked, or the daily run is still going or heard them all.
+    private var audioDone: Bool { asked || (audio && (hearing != nil || !heard.values.contains(false))) }
 
     /// The newest episode of each show, five at most; the list comes newest first.
     static func picks(_ episodes: [JournalEntry]) -> [JournalEntry] {
@@ -129,7 +135,11 @@ struct DigestView: View {
                     if !audio { Text("From the show notes, not the audio. AI shortens the long ones.") }
                 }
                 Section {
-                    Button("Summarize the Audio") { audio = true }.disabled(audio)
+                    Button("Summarize the Audio") {
+                        heard = heard.filter { $0.value }   // try again what the daily run could not fetch
+                        asked = true
+                    }
+                    .disabled(audioDone)
                 } footer: {
                     Text("Downloads each episode and listens to it on this device. This can take a few minutes each. Keep this open.")
                 }
@@ -138,16 +148,23 @@ struct DigestView: View {
                 } footer: {
                     Text("Opens this by itself the first time you open Podcasts each day.")
                 }
+                if daily {
+                    Section {
+                        Toggle("Use the audio every day", isOn: $dailyAudio)
+                    } footer: {
+                        Text("Starts on the audio without a tap. Episodes download on Wi-Fi only.")
+                    }
+                }
             }
             .navigationTitle("In short")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
-            .task(id: episodes.map(\.id) + [audio ? "audio" : "notes"]) {   // one at a time, so the first is there to read while the rest are written
+            .task(id: episodes.map(\.id) + [asked ? "asked" : audio ? "audio" : "notes"]) {   // one at a time, so the first is there to read while the rest are written
                 for e in episodes where audio && heard[e.id] == nil {
                     hearing = e.id
-                    let answer = await EpisodeAudio.summary(e)
+                    let answer = await EpisodeAudio.summary(e, wifiOnly: !asked)
                     guard !Task.isCancelled else { return }
                     if let answer { points[e.id] = answer }
                     heard[e.id] = answer != nil

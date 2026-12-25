@@ -57,10 +57,14 @@ final class Downloads: ObservableObject {
     }
 
     /// The words spoken in an episode: from the saved file, or from a copy fetched for this and removed after.
-    fileprivate func words(_ e: JournalEntry) async -> String? {
+    /// `wifiOnly`: nobody tapped for this one, so it must not use up mobile data.
+    fileprivate func words(_ e: JournalEntry, wifiOnly: Bool) async -> String? {
         let hint = e.title + " " + e.plainText
         if let saved = file(e) { return await EpisodeAudio.transcribe(saved, hint: hint) }
-        guard let url = e.audioURL, let (tmp, response) = try? await URLSession.shared.download(from: url),
+        guard let url = e.audioURL else { return nil }
+        var request = URLRequest(url: url)
+        request.allowsExpensiveNetworkAccess = !wifiOnly
+        guard let (tmp, response) = try? await URLSession.shared.download(for: request),
               ((response as? HTTPURLResponse)?.statusCode ?? 200) < 400 else { return nil }
         let copy = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathExtension(path(e).pathExtension)
         guard (try? FileManager.default.moveItem(at: tmp, to: copy)) != nil else { return nil }
@@ -77,9 +81,9 @@ enum EpisodeAudio {
     private static var kept: [String: [String]] = [:]
 
     /// Nil when the audio could not be fetched, heard or shortened; the caller falls back to the show notes.
-    static func summary(_ e: JournalEntry) async -> [String]? {
+    static func summary(_ e: JournalEntry, wifiOnly: Bool = false) async -> [String]? {
         if let known = kept[e.id] { return known }
-        guard Assist.ready, var text = await Downloads.shared.words(e), Assist.worthIt(text) else { return nil }
+        guard Assist.ready, var text = await Downloads.shared.words(e, wifiOnly: wifiOnly),Assist.worthIt(text) else { return nil }
         let title = Headline.clean(e.title, source: e.sourceTitle)
         // An hour of talk is far more than the model holds: shorten each part, then the parts' points together.
         while text.count > partSize {

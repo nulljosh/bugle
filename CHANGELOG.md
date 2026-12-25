@@ -3,7 +3,7 @@
 Git tags are `bugle-vX.Y.Z`. Earlier history (as Journal, Inkpress and Coranto) is in git log.
 
 ## Unreleased
-Summarize on the Podcasts list: the newest episode of five of your shows, each in three points, on one sheet. It reads the show notes first. In the apps, Summarize the Audio then listens to the episodes themselves, and Summarize on an episode's own page does the same for that one, all on your device. The apps need Apple Intelligence for this; the web reader works from the episode's transcript when the show shares one in its feed, and from the show notes when it does not. Turn on Summarize every day on that sheet and it opens by itself the first time you open Podcasts each day.
+Summarize on the Podcasts list: the newest episode of five of your shows, each in three points, on one sheet. It reads the show notes first. In the apps, Summarize the Audio then listens to the episodes themselves, and Summarize on an episode's own page does the same for that one, all on your device. The apps need Apple Intelligence for this; the web reader works from the episode's transcript when the show shares one in its feed, and from the show notes when it does not. Turn on Summarize every day on that sheet and it opens by itself the first time you open Podcasts each day. In the apps, Use the audio every day then starts on the episodes themselves without a tap, downloading on Wi-Fi only.
 
 Photos inside a story: when a feed sends only a summary and Bugle opens the full article, the article's own photos now sit between its paragraphs, in the apps and on the web.
 
