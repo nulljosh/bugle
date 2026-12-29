@@ -73,6 +73,10 @@ final class FeedStore: ObservableObject {
                 Feed(title: $0.title, url: $0.url.replacingOccurrences(of: ".heyitsmejosh.com", with: ".jaybulb.com"))
             }.filter { seen.insert($0.url).inserted }
         } else {
+            // Keep a copy of a file we cannot read, so the next save cannot destroy it.
+            if FileManager.default.fileExists(atPath: storeURL.path) {
+                try? FileManager.default.copyItem(at: storeURL, to: storeURL.appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970))"))
+            }
             feeds = Self.seedFeeds
         }
         // Podcasts arrived in 6.0; everyone gets the default shows once, after which removing one sticks.

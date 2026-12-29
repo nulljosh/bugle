@@ -18,8 +18,13 @@ final class Library: ObservableObject {
     init() {
         // Room on disk for pictures (CachedImage reads it first); the default cache is a few megabytes.
         URLCache.shared = URLCache(memoryCapacity: 32 << 20, diskCapacity: 256 << 20)
-        if let data = try? Data(contentsOf: file), let s = try? JSONDecoder().decode(Stored.self, from: data) {
-            saved = s.saved; history = s.history
+        if let data = try? Data(contentsOf: file) {
+            if let s = try? JSONDecoder().decode(Stored.self, from: data) {
+                saved = s.saved; history = s.history
+            } else {
+                // Keep a copy of a file we cannot read, so the next save cannot destroy it.
+                try? FileManager.default.copyItem(at: file, to: file.appendingPathExtension("unreadable-\(Int(Date().timeIntervalSince1970))"))
+            }
         }
     }
 
