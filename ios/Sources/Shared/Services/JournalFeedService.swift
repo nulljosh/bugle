@@ -28,7 +28,9 @@ final class JournalFeedService: ObservableObject {
     }()
 
     init() {
+        #if !os(watchOS)   // the watch has no Apple Intelligence to sift with
         sifting = Sift.shared.$hidden.sink { [weak self] in self?.leftOut = $0 }
+        #endif
         // the cache loads and groups off the main thread, so launch never waits on it (it held the launch screen and
         // froze the splash); Home shows what it had a moment later
         cacheLoad = Task {
@@ -112,7 +114,9 @@ final class JournalFeedService: ObservableObject {
         await grouping?.value   // every caller reads whole stories after a refresh (Siri, widgets, background, alerts)
         saveCache()
         Archive.keep(entries.filter { $0.audioURL == nil })
+        #if !os(watchOS)   // the watch has no Apple Intelligence to sift with
         Sift.shared.run(entries.filter { $0.audioURL == nil }.map(\.title))
+        #endif
     }
 
     /// Newest first, one row per link: outlets that share a newsroom (NY Post and NY Post Opinion) carry the same one.
