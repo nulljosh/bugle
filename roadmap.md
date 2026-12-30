@@ -106,6 +106,7 @@ Rewritten 2026-10-25 at 1.19.5 (Joshua: "identify gaps, build roadmap, loop unti
 - Live check after every web deploy: curl the pages and `/feed`.
 
 ## Other open asks from Joshua
+- Watch app in the store: 7.19.0 for iPhone went out without it (branch `release-7.19.0-ios`) because Apple wants an Apple Watch screenshot. The `watch-shot` branch takes one on GitHub. Upload it, then ship the next version from main, which has the Watch app in.
 
 - Expand the curated seed sources beyond the current set (2026-09-12). Check recency with Sidewise's `check-feeds.mjs` first: zombie feeds still return 200.
 - Audit the journal repo for personal data (2026-08-22). That's the Jekyll blog repo, not this one.
