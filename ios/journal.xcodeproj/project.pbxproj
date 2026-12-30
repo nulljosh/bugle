@@ -107,7 +107,6 @@
 		D27391643EA9F0F0D6A9AD87 /* Feed.swift in Sources */ = {isa = PBXBuildFile; fileRef = E099194237BF0D71FD3C6424 /* Feed.swift */; };
 		D35B7A61CA5547476A90A967 /* HNComments.swift in Sources */ = {isa = PBXBuildFile; fileRef = 737BA8DEFB7826CCC68A0CDE /* HNComments.swift */; };
 		D5B7445A869BC8F0EA9D6A7B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = F37B11800C471845C1E93545 /* Theme.swift */; };
-		D66FA9B680ED92BD5E57E916 /* BugleWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = EC6D4F80BF598ED2A7ABBF86 /* BugleWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D68D92DD45C2273DB6D7258F /* Headline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89EE6D47556801B134F2EC3A /* Headline.swift */; };
 		D6B222C0851259B2FF216A74 /* Sync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90CA0AB53A8939E0A32C9BF0 /* Sync.swift */; };
 		DAFD7E7D2F4D62327903FFD0 /* Assist.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6F4CCA5B978B33B695268AC /* Assist.swift */; };
@@ -140,13 +139,6 @@
 			remoteGlobalIDString = 1F87CC171C4BDFAEC11B06FE;
 			remoteInfo = BugleWidget;
 		};
-		6F00703CED50AD517C2BD991 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 8FD265D236639300B2CBE2BE /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 991AE8641DC30085D356B46E;
-			remoteInfo = BugleWatch;
-		};
 		7C20586A0F74B24C47DCF9A0 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 8FD265D236639300B2CBE2BE /* Project object */;
@@ -174,17 +166,6 @@
 				86FED445D5B81C0C22E7E663 /* BugleShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		B7867349FE8E848D8A8412C1 /* Embed Watch Content */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
-			dstSubfolderSpec = 16;
-			files = (
-				D66FA9B680ED92BD5E57E916 /* BugleWatch.app in Embed Watch Content */,
-			);
-			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -490,12 +471,10 @@
 				5A596A0D1E640D2E77575A7A /* Sources */,
 				B8481BD59E829BBD4A33AF31 /* Resources */,
 				AF5F8935E97C1C918C35CA8B /* Embed Foundation Extensions */,
-				B7867349FE8E848D8A8412C1 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				E3943072BACC61FC99F74A56 /* PBXTargetDependency */,
 				3B3FAC37515BE3E2143188B8 /* PBXTargetDependency */,
 				E0876636F1D04FB4D17290A5 /* PBXTargetDependency */,
 			);
@@ -842,11 +821,6 @@
 			target = 4B48E1A47D85C535AF393268 /* BugleShare */;
 			targetProxy = 7C20586A0F74B24C47DCF9A0 /* PBXContainerItemProxy */;
 		};
-		E3943072BACC61FC99F74A56 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = 991AE8641DC30085D356B46E /* BugleWatch */;
-			targetProxy = 6F00703CED50AD517C2BD991 /* PBXContainerItemProxy */;
-		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -884,7 +858,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 202612300634;
+				CURRENT_PROJECT_VERSION = 202612300701;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -943,7 +917,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 202612300634;
+				CURRENT_PROJECT_VERSION = 202612300701;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = QMM486NPYC;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;

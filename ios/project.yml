@@ -10,7 +10,7 @@ settings:
   base:
     SWIFT_VERSION: "5.9"
     MARKETING_VERSION: 7.19.0
-    CURRENT_PROJECT_VERSION: "202612300634"
+    CURRENT_PROJECT_VERSION: "202612300701"
     DEVELOPMENT_TEAM: QMM486NPYC
 
 schemes:
@@ -78,7 +78,6 @@ targets:
         # than generated via xcodegen `entitlements.properties` (drops keys).
         CODE_SIGN_ENTITLEMENTS: Journal.entitlements
     dependencies:
-      - target: BugleWatch
       - target: BugleWidget
       - target: BugleShare
 
