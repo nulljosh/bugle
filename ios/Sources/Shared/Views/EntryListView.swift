@@ -144,12 +144,12 @@ struct EntryListView: View {
         }
         .onChange(of: muted, initial: true) { feed.muted = Topics.list(muted) }
         // signed in: saves, topics and mutes reach the account as they change, like the feed list does
-        .onChange(of: "\(library.saved.count)|\(topics)|\(muted)") { if account.signedIn { Task { try? await account.push(store.feeds) } } }
+        .onChange(of: "\(library.saved.count)|\(topics)|\(muted)") { if account.signedIn { Task { try? await account.sync(store) } } }
         .onAppear { account.library = library }
         .continuesStories(in: library) { tab = 0; path = [$0] }
         .drainsInbox(store: store, library: library)
         .task(id: store.feeds) {
-            if account.signedIn { try? await account.push(store.feeds) }   // keep the account's copy current
+            if account.signedIn { Task { try? await account.sync(store) } }   // both ways; a change it makes to the feeds restarts this task, so it runs on its own
             await feed.refresh(feeds: store.feeds)
             // ponytail: store screenshot hook so a frame can open on an article
             if CommandLine.arguments.contains("-selectFirst"), let first = feed.entries.first { path = [first] }

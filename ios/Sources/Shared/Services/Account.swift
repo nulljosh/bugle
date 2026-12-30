@@ -63,36 +63,126 @@ final class Account: ObservableObject {
     /// Saved stories and history sync too (EntryListView hands it over); topics and mutes live in UserDefaults.
     weak var library: Library?
 
-    /// Union of this device's feeds, saved stories, history, topics and mutes with the account's, saved to both.
-    /// Nothing is ever dropped by a sync. Mirrors sync() in web/account.js.
+    // MARK: sync
+
+    private static let stateKey = "bugle.sync"
+    private var running: Task<Void, Error>?
+    private var again = false
+
+    /// Your feeds, saved stories, topics and mutes as items (Sync.swift), so adding and removing both reach every device.
+    /// Reading history stays one joined list: it only grows. Mirrors sync() in web/account.js.
+    /// One at a time; a change made while one runs gets its own turn after it.
     func sync(_ store: FeedStore) async throws {
-        let row = (try await authed("GET", "/rest/coranto_sync") as? [[String: Any]])?.first ?? [:]
-        let remote = (row["feeds"] as? [[String: String]] ?? []).compactMap { d -> Feed? in
-            guard let t = d["title"], let u = d["url"] else { return nil }
-            return Feed(title: t, url: u)
-        }
-        for f in remote where !store.feeds.contains(where: { $0.url == f.url }) { store.feeds.append(f) }
-        library?.merge(saved: Self.entries(row["saved"]), history: Self.entries(row["history"]))
-        for key in ["topics", "muted"] {
-            var raw = UserDefaults.standard.string(forKey: key) ?? ""
-            for w in row[key] as? [String] ?? [] where !Topics.has(w, in: raw) { raw = Topics.toggled(w, in: raw) }
-            UserDefaults.standard.set(raw, forKey: key)
-        }
-        try await push(store.feeds)
+        if let running { again = true; return try await running.value }
+        let task = Task { repeat { again = false; try await syncOnce(store) } while again && signedIn }
+        running = task
+        defer { running = nil }
+        try await task.value
     }
 
-    func push(_ feeds: [Feed]) async throws {
-        guard let id = userID else { return }
-        var body: [String: Any] = ["id": id, "feeds": feeds.map { ["title": $0.title, "url": $0.url] },
-                                   "topics": Topics.list(UserDefaults.standard.string(forKey: "topics") ?? ""),
-                                   "muted": Topics.list(UserDefaults.standard.string(forKey: "muted") ?? "")]
-        if let library {   // headline, link, outlet, picture: the body stays on the device it was read on
-            body["saved"] = library.saved.prefix(200).map(Self.light)
-            body["history"] = library.history.prefix(100).map(Self.light)
+    private func here(_ store: FeedStore) -> [String: SyncState.Item] {
+        let word = { (key: String) in Topics.list(UserDefaults.standard.string(forKey: key) ?? "") }
+        return Dictionary(Self.items(feeds: store.feeds.map { ["title": $0.title, "url": $0.url] }, saved: (library?.saved ?? []).map(Self.light),
+                                     topics: word("topics"), muted: word("muted")).map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+    }
+
+    private static func items(feeds: [[String: String]], saved: [[String: String]], topics: [String], muted: [String]) -> [SyncState.Item] {
+        let all = feeds.map { SyncState.Item(kind: "feed", id: $0["url"] ?? "", data: $0) }
+            + saved.map { SyncState.Item(kind: "saved", id: $0["url"] ?? "", data: $0) }
+            + topics.map { SyncState.Item(kind: "topic", id: $0.lowercased(), data: ["word": $0]) }
+            + muted.map { SyncState.Item(kind: "mute", id: $0.lowercased(), data: ["word": $0]) }
+        return all.filter { !$0.id.isEmpty && $0.id.utf16.count <= 2000 && ((try? JSONEncoder().encode($0.data).count) ?? .max) <= 8000 }
+    }
+
+    private func apply(_ add: [SyncState.Item], _ remove: [SyncState.Item], to store: FeedStore) {
+        var feeds = store.feeds
+        for it in add {
+            switch it.kind {
+            case "feed": if let t = it.data?["title"], !feeds.contains(where: { $0.url == it.id }) { feeds.append(Feed(title: t, url: it.id)) }
+            case "saved": library?.merge(saved: Self.entries([it.data ?? [:]]), history: [])
+            default: Self.setWord(it, on: true)
+            }
         }
-        let up = { (b: [String: Any]) in try await self.authed("POST", "/rest/coranto_sync?on_conflict=id", body: b, headers: ["Prefer": "resolution=merge-duplicates"]) }
-        // ponytail: a server without the newer columns refuses them; the feed list still syncs. Drop once it has them.
-        do { _ = try await up(body) } catch let e as APIError where e.status == 400 { _ = try await up(["id": id, "feeds": body["feeds"]!]) }
+        for it in remove {
+            switch it.kind {
+            case "feed": feeds.removeAll { $0.url == it.id }
+            case "saved": if let e = library?.saved.first(where: { $0.url == it.id }) { library?.toggleSave(e) }
+            default: Self.setWord(it, on: false)
+            }
+        }
+        if feeds != store.feeds { store.feeds = feeds }
+    }
+
+    private static func setWord(_ it: SyncState.Item, on: Bool) {
+        guard let key = ["topic": "topics", "mute": "muted"][it.kind] else { return }
+        let word = it.data?["word"] ?? it.id, raw = UserDefaults.standard.string(forKey: key) ?? ""
+        if Topics.has(word, in: raw) != on { UserDefaults.standard.set(Topics.toggled(word, in: raw), forKey: key) }
+    }
+
+    private func rpc(_ name: String, _ body: [String: Any], for user: String) async throws -> [String: Any] {
+        let out = try await authed("POST", "/rpc/" + name, body: body.merging(["app": "bugle"]) { a, _ in a }) as? [String: Any]
+        guard userID == user, let out else { throw APIError(text: "Unexpected answer from the server.") }   // signed out meanwhile
+        return out
+    }
+
+    private static func parse(_ any: Any?) -> [SyncState.Item] {
+        (any as? [[String: Any]] ?? []).compactMap { d in
+            guard let kind = d["kind"] as? String, let id = d["id"] as? String, let seq = d["seq"] as? Int else { return nil }
+            let gone = d["deleted"] as? Bool ?? false
+            return .init(kind: kind, id: id, data: gone ? nil : (d["data"] as? [String: Any] ?? [:]).compactMapValues { $0 as? String }, seq: seq)
+        }
+    }
+
+    private func syncOnce(_ store: FeedStore) async throws {
+        // Without the library a sync would read every saved story as removed.
+        guard let me = userID, let library else { return }
+        var state = UserDefaults.standard.data(forKey: Self.stateKey).flatMap { try? JSONDecoder().decode(SyncState.self, from: $0) }
+            .flatMap { $0.user == me ? $0 : nil } ?? SyncState(user: me)
+        var more = true
+        while more {
+            let got = try await rpc("items_pull", ["since": state.mark], for: me)
+            let r = state.take(Self.parse(got["items"]), local: here(store), first: state.first)
+            apply(r.add, r.remove, to: store)
+            state.mark = got["seq"] as? Int ?? state.mark
+            more = got["more"] as? Bool ?? false
+        }
+        // apps from before items still write the old row: take what is new in it
+        let row = (try await authed("GET", "/rest/coranto_sync") as? [[String: Any]])?.first ?? [:]
+        guard userID == me else { return }
+        apply(state.old(Self.items(feeds: row["feeds"] as? [[String: String]] ?? [], saved: row["saved"] as? [[String: String]] ?? [],
+                                   topics: row["topics"] as? [String] ?? [], muted: row["muted"] as? [String] ?? []), local: here(store)), [], to: store)
+        library.merge(saved: [], history: Self.entries(row["history"]))
+        for _ in 0..<3 {
+            var clash = false
+            let out = state.send(here(store))
+            for start in stride(from: 0, to: out.count, by: 100) {
+                let part = Array(out[start..<min(start + 100, out.count)])
+                let r = try await rpc("items_push", ["items": part.map { it -> [String: Any] in
+                    var d: [String: Any] = ["kind": it.kind, "id": it.id, "base": it.seq]
+                    if let data = it.data { d["data"] = data } else { d["deleted"] = true }
+                    return d
+                }], for: me)
+                state.sent(part, saved: (r["saved"] as? [[String: Any]] ?? []).compactMap { d in
+                    guard let kind = d["kind"] as? String, let id = d["id"] as? String, let seq = d["seq"] as? Int else { return nil }
+                    return (kind + "/" + id, seq)
+                })
+                let newer = Self.parse(r["conflicts"])
+                if !newer.isEmpty {
+                    clash = true
+                    let t = state.take(newer, local: here(store), first: false)
+                    apply(t.add, t.remove, to: store)
+                }
+            }
+            if !clash { break }
+        }
+        state.first = false
+        UserDefaults.standard.set(try? JSONEncoder().encode(state), forKey: Self.stateKey)
+        // and keep that old row right for them
+        let words = { (key: String) in Topics.list(UserDefaults.standard.string(forKey: key) ?? "") }
+        _ = try await authed("POST", "/rest/coranto_sync?on_conflict=id", body: [
+            "id": me, "feeds": store.feeds.map { ["title": $0.title, "url": $0.url] }, "saved": library.saved.prefix(200).map(Self.light),
+            "history": library.history.prefix(100).map(Self.light), "topics": words("topics"), "muted": words("muted")] as [String: Any],
+            headers: ["Prefer": "resolution=merge-duplicates"])
     }
 
     private static func light(_ e: JournalEntry) -> [String: String] {
@@ -126,6 +216,7 @@ final class Account: ObservableObject {
 
     private func forget() {
         access = nil; userID = nil; email = nil
+        UserDefaults.standard.removeObject(forKey: Self.stateKey)
         Keychain.clear()
     }
 

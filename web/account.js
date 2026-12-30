@@ -22,7 +22,7 @@
     session = { id: s.user.id, email: s.user.email, refresh: s.refresh_token };
     try { localStorage.setItem(KEY, JSON.stringify(session)); } catch (e) {}
   }
-  function forget() { session = null; access = null; try { localStorage.removeItem(KEY); } catch (e) {} }
+  function forget() { session = null; access = null; try { localStorage.removeItem(KEY); localStorage.removeItem('bugle.sync'); } catch (e) {} }
   async function authed(method, path, body, headers) {
     if (!access) await renew();
     try { return await call(method, path, body, access, headers); }
@@ -34,35 +34,74 @@
     catch (e) { forget(); render(); throw new Error('Please sign in again.'); }
   }
 
-  // Union by URL, saved to both sides; a sync never drops a feed.
-  // Union of this browser's feeds, saved stories, history, topics and mutes with the account's, saved to both.
-  // Nothing is ever dropped. Mirrors Account.sync in the app.
-  async function sync() {
-    var row = (await authed('GET', '/rest/coranto_sync'))[0] || {};
-    (row.feeds || []).forEach(function (f) {
-      if (f && f.url && !feeds.some(function (x) { return x.url === f.url; })) feeds.push({ title: f.title, url: f.url });
+  // Your feeds, saved stories, topics and mutes as items (sync.js), so adding and removing both reach every device.
+  // Reading history stays one joined list: it only grows. Mirrors Account.sync in the app.
+  var light = function (e) { return { title: e.title, url: e.url, date: e.date, source: e.source, image: e.image || '', audio: e.audio || '' }; };   // the body stays in the browser it was read in
+  var entry = function (d) { return { title: d.title, url: d.url, date: new Date(d.date || 0), source: d.source || '', image: d.image || '', audio: d.audio || '', html: '' }; };
+  var item = function (kind, id, data) { return { kind: kind, id: id, data: data }; };
+  var asItems = function (feeds, saved, topics, muted) {
+    return feeds.map(function (f) { return item('feed', f.url, { title: f.title, url: f.url }); })
+      .concat(saved.map(function (e) { return item('saved', e.url, light(e)); }))
+      .concat(topics.map(function (w) { return item('topic', w.toLowerCase(), { word: w }); }))
+      .concat(muted.map(function (w) { return item('mute', w.toLowerCase(), { word: w }); }))
+      .filter(function (it) { return it.id && it.id.length <= 2000 && JSON.stringify(it.data).length <= 8000; });
+  };
+  function here() { var o = {}; asItems(feeds, Library.saved(), Topics.list(), Muted.list()).forEach(function (it) { o[Sync.key(it)] = it; }); return o; }
+  function apply(add, remove) {
+    add.forEach(function (it) {
+      if (it.kind === 'feed') { if (!feeds.some(function (f) { return f.url === it.id; })) feeds.push({ title: it.data.title, url: it.data.url }); }
+      else if (it.kind === 'saved') Library.merge([entry(it.data)], []);
+      else if (it.kind === 'topic') { if (!Topics.has(it.data.word)) Topics.toggle(it.data.word); }
+      else if (it.kind === 'mute') { if (!Muted.has(it.data.word)) Muted.toggle(it.data.word); }
     });
-    var entry = function (d) { return { title: d.title, url: d.url, date: new Date(d.date || 0), source: d.source || '', image: d.image || '', audio: d.audio || '', html: '' }; };
-    Library.merge((row.saved || []).map(entry), (row.history || []).map(entry));
-    (row.topics || []).forEach(function (w) { if (!Topics.has(w)) Topics.toggle(w); });
-    (row.muted || []).forEach(function (w) { if (!Muted.has(w)) Muted.toggle(w); });
-    save(); renderFeeds(); renderLibrary(); renderMuted(); refresh();
-    await push();
+    remove.forEach(function (k) {
+      var kind = k.slice(0, k.indexOf('/')), id = k.slice(k.indexOf('/') + 1);
+      if (kind === 'feed') { for (var i = feeds.length; i--;) if (feeds[i].url === id) feeds.splice(i, 1); }
+      else if (kind === 'saved') Library.saved().filter(function (e) { return e.url === id; }).forEach(Library.toggle);
+      else if (kind === 'topic') { if (Topics.has(id)) Topics.toggle(id); }
+      else if (kind === 'mute') { if (Muted.has(id)) Muted.toggle(id); }
+    });
+    return add.length + remove.length;
   }
-  // headline, link, outlet, picture: the body stays in the browser it was read in
-  var light = function (e) { return { title: e.title, url: e.url, date: e.date, source: e.source, image: e.image || '', audio: e.audio || '' }; };
-  async function push() {
-    if (!session) return;
-    var up = function (b) { return authed('POST', '/rest/coranto_sync?on_conflict=id', b, { Prefer: 'resolution=merge-duplicates' }); };
-    try {
-      await up({ id: session.id, feeds: feeds, saved: Library.saved().slice(0, 200).map(light),
-        history: Library.history().slice(0, 100).map(light), topics: Topics.list(), muted: Muted.list() });
-    } catch (e) {   // ponytail: a server without the newer columns refuses them; the feed list still syncs
-      if (e.status !== 400) throw e;
-      await up({ id: session.id, feeds: feeds });
+  var STATE = 'bugle.sync', quiet = false, running = null, again = false;
+  function loadState() { try { var s = JSON.parse(localStorage.getItem(STATE)); if (s && s.user === session.id) return s; } catch (e) {} return Object.assign(Sync.fresh(), { user: session.id, first: true }); }
+  var rpc = function (name, body) { return authed('POST', '/rpc/' + name, Object.assign({ app: 'bugle' }, body)); };
+
+  async function syncOnce() {
+    var state = loadState(), changed = 0, me = session.id;
+    var put = function (r) { quiet = true; try { changed += apply(r.add, r.remove); if (changed) save(); } finally { quiet = false; } };   // our own changes don't start another sync
+    var stay = function () { if (!session || session.id !== me) throw new Error('Signed out.'); };
+    for (var more = true; more;) {
+      var got = await rpc('items_pull', { since: state.mark }); stay();
+      put(Sync.take(state, here(), got.items, state.first)); state.mark = got.seq; more = got.more;
     }
+    // apps from before items still write the old row: take what is new in it
+    var row = (await authed('GET', '/rest/coranto_sync'))[0] || {}; stay();
+    put({ add: Sync.old(state, here(), asItems((row.feeds || []).filter(function (f) { return f && f.url; }), (row.saved || []).filter(function (e) { return e && e.url; }), row.topics || [], row.muted || [])), remove: [] });
+    var before = Library.history().length;
+    Library.merge([], (row.history || []).map(entry)); changed += Library.history().length - before;
+    for (var tries = 0; tries < 3; tries++) {
+      var out = Sync.send(state, here()), clash = false;
+      for (var i = 0; i < out.length; i += 100) {
+        var part = out.slice(i, i + 100), r = await rpc('items_push', { items: part }); stay();
+        Sync.sent(state, part, r.saved);
+        if (r.conflicts.length) { clash = true; put(Sync.take(state, here(), r.conflicts, false)); }
+      }
+      if (!clash) break;
+    }
+    state.first = false;
+    try { localStorage.setItem(STATE, JSON.stringify(state)); } catch (e) {}
+    // and keep that old row right for them
+    await authed('POST', '/rest/coranto_sync?on_conflict=id', { id: me, feeds: feeds, saved: Library.saved().slice(0, 200).map(light),
+      history: Library.history().slice(0, 100).map(light), topics: Topics.list(), muted: Muted.list() }, { Prefer: 'resolution=merge-duplicates' });
+    if (changed) { renderFeeds(); renderLibrary(); renderMuted(); refresh(); }
   }
-  window.BugleAccount = { push: function () { push().catch(function () {}); } };
+  // One at a time; a change made while one runs gets its own turn after it.
+  function sync() {
+    if (running) { again = true; return running; }
+    return running = (async function () { try { do { again = false; await syncOnce(); } while (again && session); } finally { running = null; } })();
+  }
+  window.BugleAccount = { push: function () { if (session && !quiet) sync().catch(function () {}); } };
 
   function say(text) { $('acct-note').textContent = text || 'Optional. Your feeds, saved stories, topics and mutes follow you to every device and the app. Reading never needs an account.'; }
   function render() {
