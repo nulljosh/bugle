@@ -23,7 +23,7 @@ No paid API. Feeds are plain HTTP to each publisher. The CMS tables on the share
 ## Where we are
 
 - 2026-10-25: renamed Coranto to Bugle. Apple refused the plain name for the store listing, so the listing carries a different name. GTM.md says Bugles, and the repo notes say Bugle News. Reconcile the two before the next submission.
-- Repo notes (undated): iOS 2.0.0 is live, iOS 6.1.0 waits for review, and Mac 2.0.0 is in review.
+- 2026-12-30: Bugle 7.19.0, the first Pro plans, is WAITING_FOR_REVIEW for iPhone and iPad and for Mac, and releases itself on approval. Live now: iPhone 7.18.4 and Mac 2.0.1. The iPhone build went out without the Watch app (no Apple Watch screenshot yet).
 - Revenue: no verified number (the App Store Connect key cannot read sales yet).
 
 ## Role in the company plan
@@ -32,7 +32,7 @@ Catalogue. GTM.md lists it. It serves Stage 0 as a free app with a small Pro pla
 
 ## Next
 
-Ship 7.19.0, then decide whether the web reader gets Pro too, through the shared billing the other apps use.
+Let 7.19.0 clear review. Then the Watch app follow-up from main (see roadmap, "Other open asks"). Then decide whether the web reader gets Pro too, through the shared billing the other apps use.
 
 ## Million, billion, trillion
 
