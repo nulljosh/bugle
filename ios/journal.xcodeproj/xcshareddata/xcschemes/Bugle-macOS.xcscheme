@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Scheme
    LastUpgradeVersion = "1600"
-   version = "1.7">
+   version = "1.3">
    <BuildAction
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES"
-      runPostActionsOnFailure = "NO">
+      buildArchitectures = "Automatic">
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"
@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C8DA63722BF541AD4B138E69"
-               BuildableName = "Bugle-macOS.app"
+               BuildableName = "Bugle.app"
                BlueprintName = "Bugle-macOS"
                ReferencedContainer = "container:journal.xcodeproj">
             </BuildableReference>
@@ -27,13 +27,12 @@
       buildConfiguration = "Debug"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
-      shouldUseLaunchSchemeArgsEnv = "YES"
-      onlyGenerateCoverageForSpecifiedTargets = "NO">
+      shouldUseLaunchSchemeArgsEnv = "YES">
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C8DA63722BF541AD4B138E69"
-            BuildableName = "Bugle-macOS.app"
+            BuildableName = "Bugle.app"
             BlueprintName = "Bugle-macOS"
             ReferencedContainer = "container:journal.xcodeproj">
          </BuildableReference>
@@ -56,7 +55,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C8DA63722BF541AD4B138E69"
-            BuildableName = "Bugle-macOS.app"
+            BuildableName = "Bugle.app"
             BlueprintName = "Bugle-macOS"
             ReferencedContainer = "container:journal.xcodeproj">
          </BuildableReference>
@@ -73,7 +72,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "C8DA63722BF541AD4B138E69"
-            BuildableName = "Bugle-macOS.app"
+            BuildableName = "Bugle.app"
             BlueprintName = "Bugle-macOS"
             ReferencedContainer = "container:journal.xcodeproj">
          </BuildableReference>
