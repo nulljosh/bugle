@@ -213,7 +213,7 @@ struct EntryListView: View {
         let inFront = tab == (searching ? 3 : 0) && ((split && !searching) || path.wrappedValue.isEmpty)
         let digestReady = inFront && feed.loadedOnce && !feed.isLoading && !nowPlaying && !briefing && !pickTopics
         return List {
-            if inline { SearchField(text: $query).listRowSeparator(.hidden) }
+            if inline { SearchField(text: $query).listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20)).listRowSeparator(.hidden) }
             // Searching for a word that is not an outlet offers to follow it.
             let followable = !q.isEmpty && Outlet.of(q) == nil && !store.feeds.contains { $0.title.caseInsensitiveCompare(q) == .orderedSame }
                 && !Coverage.isCollection(q) && q.caseInsensitiveCompare(Coverage.podcasts) != .orderedSame
@@ -227,9 +227,9 @@ struct EntryListView: View {
             }
             if q.isEmpty, !searching, !shown.isEmpty {
                 BriefingCard(stories: Array(Coverage.today(feed.stories).prefix(5))) { briefing = true }
-                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 8, trailing: 20)).listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 12, trailing: 20)).listRowSeparator(.hidden)
             }
-            if let hero { HeroRow(entry: hero.lead, library: library, story: hero).listRowSeparator(.hidden) }
+            if let hero { HeroRow(entry: hero.lead, library: library, story: hero).listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20)).listRowSeparator(.hidden) }
             ForEach(shown.filter { $0.id != hero?.id }) { EntryRow(entry: $0.lead, library: library, story: $0) }
             let locked = Coverage.needsPro(q) && !pro.isPro
             if locked { ProCollectionNote() }

@@ -18,7 +18,7 @@ struct ManageFeedsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            Grouped {
                 // Apple News keeps these under Following; here they sit above the feeds.
                 Section {
                     NavigationLink { StoryList(title: "Saved", entries: library.saved, library: library, empty: "Swipe left on a story, or press and hold it, to save it here. Saved stories open without a connection.") } label: {
@@ -59,11 +59,11 @@ struct ManageFeedsView: View {
                                     Text(feed.title).font(.body).foregroundStyle(Outlet.color(feed.title))
                                     Text(region).font(.caption).foregroundStyle(.secondary)
                                 }
-                                Spacer()
+                                Spacer(minLength: 0)
                                 if following { Text("Following").foregroundStyle(.secondary) } else { Image(systemName: "plus") }
                             }
                         }
-                        .tint(.primary)
+                        .rowButton()
                     }
                 } header: {
                     Text("Local news")
@@ -87,13 +87,16 @@ struct ManageFeedsView: View {
                                     Text(feed.title).font(.body).foregroundStyle(Outlet.color(feed.title))
                                     Text(dead.contains(feed.url) ? String(localized: "Not loading right now") : Self.about(feed)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
-                                Spacer()
+                                Spacer(minLength: 0)
                                 let unread = entries.filter { $0.sourceTitle == feed.title && !library.isRead($0) }.count
                                 if unread > 0 { Text("\(unread)").foregroundStyle(.secondary).monospacedDigit().accessibilityLabel("\(unread) unread") }
                                 if alerts { Image(systemName: "bell.fill").foregroundStyle(.secondary).imageScale(.small).accessibilityLabel("Notifications on") }
                             }
                         }
-                        .tint(.primary)   // the caption stays gray, not the button's color
+                        .rowButton()
+                        .contextMenu {   // the swipe's twin, for a mouse
+                            Button("Unfollow", systemImage: "minus.circle", role: .destructive) { store.remove(at: IndexSet(store.feeds.indices.filter { store.feeds[$0].id == feed.id })) }
+                        }
                         #if os(iOS)
                         .swipeActions(edge: .leading) {
                             Button { Task { await Alerts.toggle(feed.title) } } label: {
@@ -130,11 +133,11 @@ struct ManageFeedsView: View {
                                         Text(Self.about(feed)).font(.caption)
                                             .foregroundStyle(.secondary).lineLimit(1)
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 0)
                                     Image(systemName: "plus")
                                 }
                             }
-                            .tint(.primary)
+                            .rowButton()
                         }
                     }
                 }

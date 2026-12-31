@@ -39,6 +39,7 @@ struct EntryRow: View {
             .padding(.vertical, compact ? 2 : 6)
             .accessibilityValue(read ? "" : String(localized: "Unread"))
         }
+        .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))   // one edge for the card, the photo and every title; room for the dot
         .swipeActions(edge: .trailing) {
             Button { library.toggleSave(entry) } label: {
                 Label(library.isSaved(entry) ? "Unsave" : "Save", systemImage: library.isSaved(entry) ? "bookmark.slash" : "bookmark")
@@ -80,6 +81,31 @@ struct RowLink<Content: View>: View {
             content
         }
         .accessibilityElement(children: .combine)   // VoiceOver reads one row as one story: outlet, time, headline
+    }
+}
+
+/// Feeds and Settings: grouped cards everywhere. On the Mac a plain List is a full-width table, so it is a grouped form
+/// at a readable width there.
+struct Grouped<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        #if os(macOS)
+        Form { content }.formStyle(.grouped).scrollContentBackground(.hidden).frame(maxWidth: 720).frame(maxWidth: .infinity)
+        #else
+        List { content }
+        #endif
+    }
+}
+
+extension View {
+    /// A whole row as a button: iOS lists draw that themselves, the Mac would draw a gray push button.
+    @ViewBuilder func rowButton() -> some View {
+        #if os(macOS)
+        buttonStyle(.plain)
+        #else
+        tint(.primary)   // the caption stays gray, not the button's color
+        #endif
     }
 }
 
@@ -153,7 +179,11 @@ private struct EntryThumbnail: View {
     let page: String
     let source: String
     @State private var preview: URL?
+    #if os(macOS)
+    private let side: CGFloat = 68   // as tall as the Mac's smaller three lines
+    #else
     private let side: CGFloat = 84
+    #endif
 
     var body: some View {
         Group {

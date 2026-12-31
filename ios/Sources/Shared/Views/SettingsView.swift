@@ -15,7 +15,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            Grouped {
                 Section {
                     if let email = account.email {
                         LabeledContent("Signed in", value: email)

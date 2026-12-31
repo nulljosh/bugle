@@ -57,6 +57,24 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: '${{ matrix.kind }}', path: out, if-no-files-found: warn }
+  mac:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - *tools
+      - run: |
+          mkdir -p out; (cd ios && xcodegen generate)
+          xcodebuild build -project ios/journal.xcodeproj -scheme Bugle-macOS -configuration Debug -derivedDataPath dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep "error:" build.log | sort -u | head -20; exit 1; }
+          app=dd/Build/Products/Debug/Bugle.app
+          for look in light dark; do
+            osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $([ $look = dark ] && echo true || echo false)" || true
+            go() { n=$1; w=$2; shift 2; pkill -x Bugle || true; sleep 1; open -n $app --args -topicsPicked YES "$@"; sleep $w; screencapture -x "out/mac-$n-$look.png"; }
+            go home 40; go story 40 -selectFirst; go coverage 40 -showCoverage; go feeds 30 -tab 1; go settings 20 -tab 2; go podcasts 40 -search Podcasts
+          done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: mac, path: out, if-no-files-found: warn }
   # The Watch app ships inside the iPhone app, and Apple wants a picture of it.
   watch:
     runs-on: macos-15-intel
