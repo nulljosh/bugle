@@ -1,0 +1,76 @@
+name: bugle App pictures
+# The real app on an iPhone, an iPad and a Watch, every screen in light and dark. For design checks and the App Store.
+# Run it by hand, or push a branch named shots/anything.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['shots/**']
+jobs:
+  phone:
+    # Intel on purpose: the Apple silicon Macs can sit in the queue for hours
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { kind: iphone, device: 'iPhone 17 Pro Max' }
+          - { kind: ipad, device: 'iPad Pro 13-inch' }
+    env: { ID: com.nulljosh.journal }
+    steps:
+      - uses: actions/checkout@v4
+      - &tools
+        name: Newest tools
+        run: |
+          echo "DEVELOPER_DIR=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)/Contents/Developer" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"; curl -fsSL --retry 3 -o xg.zip https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  xg.zip" | shasum -a 256 -c -
+          unzip -q xg.zip; echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Build and photograph
+        run: |
+          mkdir -p out; (cd ios && xcodegen generate)
+          u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'iOS' in r for x in d[r] if x['name'].startswith('${{ matrix.device }}')))")
+          xcrun simctl bootstatus $u -b > /dev/null
+          xcodebuild build -project ios/journal.xcodeproj -scheme Journal-iOS -destination "platform=iOS Simulator,id=$u" -derivedDataPath dd -quiet CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep "error:" build.log | sort -u | head -30; tail -20 build.log; exit 1; }
+          xcrun simctl install $u "$(find dd/Build/Products/*-iphonesimulator -maxdepth 1 -name 'Journal*.app' -o -maxdepth 1 -name 'Bugle.app' | head -1)"
+          xcrun simctl status_bar $u override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          go() { n=$1; w=$2; shift 2; xcrun simctl launch --terminate-running-process $u $ID -topicsPicked YES "$@" > /dev/null || true; sleep $w; xcrun simctl io $u screenshot --type=png "out/${{ matrix.kind }}-$n.png"; }
+          go warm 60; rm out/*warm.png
+          for look in light dark; do
+            xcrun simctl ui $u appearance $look
+            go home-$look 25
+            go story-$look 30 -selectFirst
+            go coverage-$look 30 -showCoverage
+            go briefing-$look 25 -briefing
+            go podcasts-$look 30 -search Podcasts
+            go episode-$look 30 -selectEpisode -cueEpisode
+            go playing-$look 30 -nowPlaying
+            go feeds-$look 25 -tab 1
+            go settings-$look 20 -tab 2
+            go topics-$look 25 -pickTopics
+          done
+          xcrun simctl ui $u appearance light
+          # the largest text size, where layouts break
+          xcrun simctl ui $u content_size accessibility-extra-extra-extra-large
+          go big-home 30; go big-feeds 25 -tab 1; go big-briefing 25 -briefing; go big-topics 25 -pickTopics; go big-episode 30 -selectEpisode -cueEpisode
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.kind }}', path: out, if-no-files-found: warn }
+  # The Watch app ships inside the iPhone app, and Apple wants a picture of it.
+  watch:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - *tools
+      - run: |
+          mkdir -p out; (cd ios && xcodegen generate)
+          u=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for r in sorted(d, reverse=True) if 'watchOS' in r for x in d[r] if 'Ultra' in x['name']))")
+          xcrun simctl bootstatus $u -b > /dev/null
+          xcodebuild build -project ios/journal.xcodeproj -target BugleWatch -configuration Release -sdk watchsimulator SYMROOT="$PWD/sym" CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || { grep "error:" build.log | sort -u | head -20; tail -20 build.log; exit 1; }
+          xcrun simctl install $u "$(find sym -maxdepth 3 -name Bugle.app | head -1)"
+          xcrun simctl launch $u com.nulljosh.journal.watchos
+          for n in 1 2 3; do sleep 30; xcrun simctl io $u screenshot out/watch-$n.png; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: watch, path: out, if-no-files-found: warn }
