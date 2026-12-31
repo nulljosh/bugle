@@ -17,7 +17,7 @@ var TopicPicker = (function () {
       b.onclick = function () { Topics.toggle(w); b.setAttribute('aria-pressed', String(Topics.has(w))); face.classList.remove('call'); void face.offsetWidth; face.classList.add('call'); };
       grid.appendChild(b);
     });
-    var go = el('button', 'pick-go', 'Continue'); go.onclick = function () { box.close(); }; box.appendChild(go);
+    var go = el('button', 'pick-go', 'Continue'); go.onclick = function () { box.close(); }; go.autofocus = true; box.appendChild(go);
     box.addEventListener('close', function () { box.remove(); if (window.renderTopics) renderTopics(); });
     box.showModal();
   }

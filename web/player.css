@@ -61,6 +61,7 @@ body.has-mini .screen { padding-bottom: 192px; }
 /* Time runs left to right in every language: Apple keeps media controls unmirrored in Arabic and Hebrew. */
 .episode.current, .mini > button:not(.now) { direction: ltr; }
 /* The Briefing reuses the Now Playing sheet: numbered rows, the number in the accent. */
+.np .done:focus-visible, .np .clear:focus-visible, .np-q button:focus-visible, .np-ep:focus-visible, .pick-go:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--ring); border-radius: var(--r-pill); }
 .np .acts { display: flex; gap: var(--sp-4); }
 .np-q .brief-row { display: flex; width: 100%; height: auto; place-items: normal; border-radius: 0; }
 .brief-row { display: flex; gap: var(--sp-3); align-items: flex-start; width: 100%; border: 0; padding: var(--sp-2) 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
