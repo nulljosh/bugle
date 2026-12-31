@@ -69,8 +69,8 @@ function renderEntries() {
     : q ? Coverage.search(q, stories.concat(episodes)) : Coverage.today(stories))   // episodes too: a show tapped in Feeds lists them
     .map(function (st) { return st.lead; });
   window.shownLeads = shown;   // keys.js steps through these from a story
-  // One outlet on screen: the reader wears its color (HN orange, BBC red); several: Bugle blue.
-  var root = document.documentElement, only = shown.length && shown.every(function (e) { return e.source === shown[0].source; }) ? shown[0].source : null;
+  // One outlet on screen: the reader wears its color (HN orange, BBC red); several, or one of Bugle's own chips: Bugle blue.
+  var root = document.documentElement, only = shown.length && !Coverage.collection(q) && q !== 'unread' && q !== 'podcasts' && shown.every(function (e) { return e.source === shown[0].source; }) ? shown[0].source : null;
   if (only) { Coverage.paint(root, only); root.dataset.outlet = only; }
   else { delete root.dataset.outlet; root.style.removeProperty('--c'); root.style.removeProperty('--cd'); }   // or unknown outlets inherit it
   renderStories(document.getElementById('entries'), shown, open, !q && document.body.dataset.layout !== 'compact',

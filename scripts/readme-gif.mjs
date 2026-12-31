@@ -18,13 +18,16 @@ const STAGE = `<!doctype html><meta charset="utf-8"><style>
   iframe { position: absolute; right: 48px; top: 28px; width: 390px; height: 844px; border: 0; border-radius: 40px; background: #fff; box-shadow: 0 24px 64px rgba(2, 26, 77, .45); }
 </style><div class="side"><img src="/horn.svg" alt=""><h1 id="h"></h1><p id="p"></p></div><iframe id="f" src="/read.html"></iframe>`;
 
+// A calm front page: the recorder leaves stories about crime, death and gossip out of the feeds it films.
+const GRIM = /epstein|\bslur|murder|\bkill|\bdead\b|death|\bdie[sd]?\b|\brape|assault|shoot|crash|abuse|\bsex|accused|avalanche|attack|antisemit|lecturing|suspect|spyware|charge[sd]/i;
+const calm = (xml) => xml.replace(/<(item|entry)[\s>][\s\S]*?<\/\1>/g, (it) => GRIM.test((it.match(/<title[^>]*>([\s\S]*?)<\/title>/) || [])[1] || '') ? '' : it);
 const cache = new Map();
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/stage') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end(STAGE); }
   if (/^\/(feed|og)$/.test(url.pathname)) {   // the live site's own feed proxy
     try {
-      if (!cache.has(req.url)) { const r = await fetch('https://bugle.jaybulb.com' + req.url); cache.set(req.url, [r.status, r.headers.get('content-type') || 'text/plain', Buffer.from(await r.arrayBuffer())]); }
+      if (!cache.has(req.url)) { const r = await fetch('https://bugle.jaybulb.com' + req.url); cache.set(req.url, [r.status, r.headers.get('content-type') || 'text/plain', url.pathname === '/feed' ? calm(await r.text()) : Buffer.from(await r.arrayBuffer())]); }
       const [status, type, body] = cache.get(req.url); res.writeHead(status, { 'content-type': type }); return res.end(body);
     } catch { res.writeHead(502); return res.end(); }
   }
@@ -50,7 +53,9 @@ const glide = async (to) => {   // scroll the reader smoothly, frame by frame
 };
 const go = async (hash) => { await app.evaluate((h) => { location.hash = h; }, hash); await settle(500); };
 const scene = async (h, p, act, hold = 2000) => {
-  try { await say(h, p); await act?.(); await settle(700); await shoot(hold); } catch (e) { console.warn('skipped', h, e.message.split('\n')[0]); }
+  try { await say(h, p); await act?.(); await settle(700);
+    await app.waitForFunction(() => [...document.images].every((i) => i.complete || !i.checkVisibility() || i.getBoundingClientRect().top > innerHeight || i.getBoundingClientRect().bottom < 0), null, { timeout: 8000 }).catch(() => {});   // pictures on screen are in
+    await shoot(hold); } catch (e) { console.warn('skipped', h, e.message.split('\n')[0]); }
 };
 
 // the splash, stepped by hand so it films at an even speed
@@ -64,21 +69,21 @@ for (let t = 0; t <= 1740; t += 83) {
   await shoot(83);
 }
 await app.evaluate(() => document.getElementById('splash').remove());
-const big = '.row.story:has-text("sources")';
 await scene('One timeline', 'Newspapers, blogs, Hacker News and podcasts. Any RSS feed or site.');
-await scene('One row a story', 'Twelve outlets, one headline, and how many newsrooms have it.', () => glide(520));
+await scene('One row a story', 'One headline, however many newsrooms have it.', () => glide(520));
 await scene('Briefing', 'The day’s five biggest stories. Read them, or press Listen.', async () => { await app.evaluate(() => scrollTo(0, 0)); await app.click('.brief-card'); });
-await scene('The full story', 'Whole articles, not snippets. Save, listen or share.', async () => { await app.click('dialog[open] .done:last-child'); await app.click(big); await settle(3500); });
+await scene('The full story', 'Whole articles, not snippets. Save, listen or share.', async () => { await app.click('dialog[open] .done:last-child'); await app.click('.topics .chip:has-text("Both Sides")'); await settle(600); await app.click('.row.story'); await settle(3500); });
 await scene('Every side', 'How left, center and right covered the same story.', async () => glide(await app.evaluate(() => document.querySelector('.coverage').getBoundingClientRect().top + scrollY - 90)), 2600);
 await scene('Saved', 'Kept whole, pictures included. Opens offline.', async () => { await app.click('#save'); await go('#saved'); });
-await go('#home');
+await go('#home');   // still on Both Sides
 await scene('Blindspots', 'Stories only one side is telling you.', () => app.click('.topics .chip:has-text("Blindspots")'));
-await scene('Search', 'Any word or outlet. Follow it, or mute it.', async () => { await app.click('.topics .chip:has-text("Blindspots")'); await app.click('#search-tab'); await app.fill('#q', 'Trump'); });
+await scene('Search', 'Any word or outlet. Follow it, or mute it.', async () => { await app.click('.topics .chip:has-text("Blindspots")'); await app.click('#search-tab'); await app.fill('#q', 'Canada'); });
 await scene('Podcasts', 'Your shows and their newest episodes.', async () => { await app.click('#search-close'); await app.click('.topics .chip:has-text("Podcasts")'); await settle(3000); });
 await scene('Up Next', 'Speed, sleep timer, and it keeps playing while you read.', async () => { await app.click('.row.story'); await settle(1500); await app.click('.episode.cue .go'); await settle(1200); });
 await go('#feeds');
 await scene('Local news', 'Pick your city, follow its newsrooms.', () => app.evaluate(() => scrollTo(0, 100)));
 await scene('Your feeds', 'Paste any address. Bring your list from another reader.', () => glide(620));
+await app.evaluate(() => entries.filter((e) => !e.audio && e.source in Coverage.OUTLETS).filter((e, i, all) => all.filter((x) => x.source === e.source).indexOf(e) < 2).forEach((e) => Library.markRead(e)));   // a week's reading, so the bar has something to show
 await go('#settings');
 await scene('Your reading', 'Which way the news you open leans.', () => app.evaluate(() => scrollTo(0, 330)));
 await scene('Your way', 'Text size, themes, a compact list.', () => glide(820));

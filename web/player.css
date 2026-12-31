@@ -72,6 +72,9 @@ body.has-mini .screen { padding-bottom: 192px; }
 .rows .shows::-webkit-scrollbar { display: none; }
 .plain ul.rows li.sum { padding: 0 20px var(--sp-4); background: none; }   /* Summarize, under the shelf */
 .show { flex: none; width: 112px; display: flex; flex-direction: column; gap: var(--sp-2); border: 0; padding: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.show img { width: 112px; height: 112px; border-radius: 12px; object-fit: cover; background: var(--surface); }
-.show span { font-size: 13px; line-height: 18px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.show img, .show .tile { width: 112px; height: 112px; border-radius: 12px; object-fit: cover; background: var(--surface); }
+.show .tile { --o: var(--c, var(--accent)); display: grid; place-items: center; font-size: 28px; font-weight: 700; color: var(--o); background: color-mix(in srgb, var(--o) 14%, var(--bg)); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .show .tile { --o: var(--cd, var(--accent)); } }
+:root[data-theme="dark"] .show .tile { --o: var(--cd, var(--accent)); }
+.show > span:last-child { font-size: 13px; line-height: 18px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .np-total { color: var(--sub); font-weight: 400; margin-left: var(--sp-2); }

@@ -1,16 +1,12 @@
 <img src="icon.svg" width="80">
 
-![version](https://img.shields.io/badge/version-5.4.3-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![version](https://img.shields.io/badge/version-7.20.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 Every feed, one timeline. Bugle reads RSS and Atom feeds and puts every story in one stream, with the same story from several newsrooms grouped into one row and the day's biggest stories first. iPhone, iPad, Mac, Apple Watch and the web. Formerly Coranto, and before that Inkpress. On the App Store it is Bugle News.
 
 Live at [bugle.jaybulb.com](https://bugle.jaybulb.com), reader at [bugle.jaybulb.com/read](https://bugle.jaybulb.com/read), app on the [App Store](https://apps.apple.com/app/id6787759999).
 
-<p>
-  <img src="web/screenshot-feed.png" width="260" alt="Bugle Home on iPhone">
-  <img src="web/screenshot-mac.png" width="500" alt="Bugle on the Mac">
-  <img src="web/screenshot-ipad.png" width="380" alt="Bugle in three columns on iPad">
-</p>
+<img src="docs/tour.gif" width="640" alt="A tour of Bugle: the splash, one timeline, the Briefing, a full story, how each side covered it, Saved, Blindspots, search, podcasts, local news, feeds, your reading, text size and dark mode">
 
 ## Features
 - Follow any RSS or Atom feed (paste a site address and Bugle finds its feed), pick from twenty-five newsrooms and tech and Mac sites, or the local desks of ten cities. OPML in and out.

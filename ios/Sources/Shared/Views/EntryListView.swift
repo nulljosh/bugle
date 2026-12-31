@@ -196,6 +196,8 @@ struct EntryListView: View {
     /// orange, BBC red. Several outlets: Bugle blue.
     private var accent: Color {
         let sources = Set(shown.map(\.lead.sourceTitle))
+        let q = query.trimmingCharacters(in: .whitespaces)   // a chip whose few stories share an outlet is still Bugle's own list
+        if Coverage.isCollection(q) || q.caseInsensitiveCompare("Podcasts") == .orderedSame { return .bugleAccent }
         return sources.count == 1 ? Outlet.color(sources.first!) : .bugleAccent
     }
 
