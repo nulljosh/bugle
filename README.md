@@ -2,29 +2,24 @@
 
 ![version](https://img.shields.io/badge/version-7.20.0-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
-Every feed, one timeline. Bugle reads RSS and Atom feeds and puts every story in one stream, with the same story from several newsrooms grouped into one row and the day's biggest stories first. iPhone, iPad, Mac, Apple Watch and the web. Formerly Coranto, and before that Inkpress. On the App Store it is Bugle News.
+Every feed, one timeline. Bugle puts all your news in one list, with the same story from several newsrooms in one row and the day's biggest stories first. For iPhone, iPad, Mac, Apple Watch and the web. On the App Store it is Bugle News.
 
 Live at [bugle.jaybulb.com](https://bugle.jaybulb.com), reader at [bugle.jaybulb.com/read](https://bugle.jaybulb.com/read), app on the [App Store](https://apps.apple.com/app/id6787759999).
 
 <img src="docs/tour.gif" width="640" alt="A tour of Bugle: the splash, one timeline, the Briefing, a full story, how each side covered it, Saved, Blindspots, search, podcasts, local news, feeds, your reading, text size and dark mode">
 
 ## Features
-- Follow any RSS or Atom feed (paste a site address and Bugle finds its feed), pick from twenty-five newsrooms and tech and Mac sites, or the local desks of ten cities. OPML in and out.
-- One row per story: every newsroom that covered it, how left, center and right covered it, and blindspots, with a Blindspots chip on Home to see only those, and the days before under Earlier.
-- Today: the five stories the most newsrooms are carrying lead Home, and the Briefing lists them numbered with their first line, to read in a minute or hear with Listen.
-- Each outlet in its own color; read one outlet and the whole reader takes its color.
-- Search stories and outlets, follow a search as a topic, mute an outlet or a word.
-- Save stories whole so they open offline, pictures included. History dims what you have read; each feed shows its unread count, and Mark All Read clears them. Stories open in full even when a feed only sends a summary, with their reading time.
-- Listen: the system voice reads a story aloud, on device.
-- Podcasts: fourteen shows followed by default, a Podcasts chip with every episode newest first, Up Next, downloads for offline, a sleep timer, a mini player that keeps going while you read and opens Now Playing, and 1x to 2x, back 15, forward 30, AirPlay, lock screen controls and resume.
-- Translate any story on device, and walk from one story to the next with the up and down arrows.
-- Top Stories widget, "Top stories in Bugle" for Siri and Shortcuts, background refresh, and notifications for the feeds you pick.
-- Three columns on iPad and the Mac: outlets, stories and the story side by side. Saved stories show up in Spotlight, an open story hands off to your other devices, and Share → Bugle saves a story or follows a site from Safari.
-- Keyboard: j and k through stories, / to search, Esc back, s, l and o on a story; ⌘R, ⌘1 to ⌘3, ⌘S, ⌘L in the apps.
-- Your Reading: the lean of what you actually open.
-- Optional account that syncs feeds, saved stories, history, topics and mutes across devices and the web.
-- In nineteen languages, Arabic and Hebrew right to left, in the apps and the web reader.
-- No tracking, no analytics, no ads.
+- **Any feed.** Paste a site's address and Bugle finds its feed. Pick from twenty-five newsrooms or your city's papers, or bring your list as OPML.
+- **Every side.** See how left, center and right covered a story, and the blindspots only one side is telling you.
+- **Briefing.** The day's five biggest stories with their first line, to read or to hear.
+- **Whole stories.** Full articles with their photos, even when the feed sends a summary. Save them to read offline, listen to them, or translate them on your device.
+- **Podcasts.** Your shows, Up Next, downloads, a sleep timer, and summaries of the newest episodes.
+- **Yours.** Follow topics, mute words, turn on alerts for the feeds you choose, and see which way your own reading leans.
+- **Everywhere.** Widgets, Siri, Spotlight, Handoff, a Share button in Safari, and keys for everything on the Mac and the web.
+- **Nineteen languages**, with Arabic and Hebrew right to left.
+- **Private.** No tracking and no ads. An account is optional and only syncs your devices.
+
+Reading is free. Bugle Pro adds the coverage tools in the apps: Blindspots, Popular Left and Right, Both Sides and Your Reading.
 
 ## Run
 ```bash
@@ -37,7 +32,7 @@ cd ../watchos && xcodegen generate && xcodebuild -project BugleWatch.xcodeproj -
 The Watch app compiles the phone's own models and parser from `ios/Sources/Shared`.
 
 ## Web
-`web/` is static: the landing (`index.html`, which runs the real reader), the reader (`read.html`), and `functions/` for the `/feed` proxy and `/og` preview images. Test with `node test.mjs`. Deploy from this folder, not `web/`, or the functions are left out:
+`web/` is static: the landing (`index.html`, which runs the real reader), the reader (`read.html`), and `functions/` for the `/feed` proxy and `/og` preview images. Test with `node --test test.mjs`. Deploy from this folder, not `web/`, or the functions are left out:
 
 ```bash
 npx wrangler pages deploy --branch=main
@@ -47,7 +42,9 @@ npx wrangler pages deploy --branch=main
 `swift build && ./.build/debug/bugle-tui <feed-url>`, see [tui/](tui/).
 
 ## Docs
-[Whitepaper](WHITEPAPER.md) · [Roadmap](roadmap.md) · [Brand](brand/BRAND.md)
+[Whitepaper](WHITEPAPER.md) · [Architecture](docs/ARCHITECTURE.md) · [Brand](brand/BRAND.md) · [Roadmap](roadmap.md) · [Changelog](CHANGELOG.md)
+
+The tour above is filmed by `scripts/readme-gif.mjs`.
 
 <img src="architecture.svg" width="600">
 

@@ -140,12 +140,8 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
 - 2026-08-25 1.0.5, 16 curated news feeds seeded, named-zone date fix.
 - 2026-08-10 1.0.3, new icon, loading indicator.
 
-## Ingested 2026-10-30
-
 ## Ingested 2026-11-07
   Done 2026-11-07: ~200 names probed (all plain news words taken); Joshua kept Bugles. iOS 7.18.4 draft exists, name Bugles.
-
-## Ingested 2026-11-16
 
 ## Ingested 2026-11-23
 
@@ -154,13 +150,6 @@ Bugle stays a reader and also becomes a Ghost-style writing client.
   - Sidebar needs semi translucency / Liquid Glass.
   - Screenshots (not yet read): `notes/attachments/2026-11-23/22672-1.png`, `notes/attachments/2026-11-23/22672-2.png`, `notes/attachments/2026-11-23/22672-3.png`
 
-## Ingested 2026-11-29
+Unanswered: a note from 2026-12-17 says only "Bugle Blackcomb Atlin". Which job was it for?
 
-## Ingested 2026-12-17
-- [ ] (Summarize on the Podcasts list does five shows at once from their show notes, and in the apps from the audio itself. The web reader uses a show's transcript when its feed has one. Summarize every day, a switch on that sheet, opens it by itself once a day, and in the apps Use the audio every day has it start on the audio without a tap. Left: on the web, shows without a transcript still get the show notes only; the apps' summaries are not released yet.) (Note "Bugle") Automatic podcast summarizer? We listen to a bunch of podcasts daily and would love a summary of a few.
-- [ ] (Note "Bugle Blackcomb Atlin") App names only, no detail. Question: which job was this for?
-
-## Ingested 2026-12-19
-- [ ] (Note "Bugle") Bug: clicking Joshua's journal in news sources opens the Wall Street Journal.
-
-## Ingested 2026-12-22
+- 7.20.0 goes to the App Store after 7.19.0 clears review, with new pictures and the Apple Watch app back in.
