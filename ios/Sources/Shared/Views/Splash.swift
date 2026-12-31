@@ -1,8 +1,8 @@
 import SwiftUI
 import os
 
-/// The boot splash: the mascot from the launch screen hops, blinks, and sounds its call, then Home fades up. About a second, while the
-/// first feeds load underneath; Reduce Motion gets the mascot still and a fade.
+/// The boot splash: the icon's bugle, already on the launch screen, takes a breath and sounds three waves, then Home
+/// opens out of its bell. About a second and a half, while the first feeds load underneath; Reduce Motion gets it still and a fade.
 struct Splash: View {
     /// False from launch until the splash has gone (iOS only; true where there is no splash), so the first-run
     /// topic picker never opens over it.
@@ -18,33 +18,52 @@ struct Splash: View {
     @State private var clock = Clock()
     final class Clock { var start: Date? }
 
+    /// The bell's mouth widening until Home is all there is.
+    @State private var opening = false
+    private static let box: CGFloat = 300   // the launch picture's size, so boot never jumps
+
     var body: some View {
-        TimelineView(.animation(paused: still)) { tl in
-            // the clock starts at the first frame drawn once the app is active: before that iOS is still crossfading
-            // from the launch screen, and a clock started earlier played half the animation behind it
-            let first = clock.start ?? (phase == .active ? { clock.start = tl.date; Self.log.info("splash clock start"); return tl.date }() : nil)
-            let t = Self.frozen ?? (still ? 2 : first.map { tl.date.timeIntervalSince($0) } ?? 0)
-            Mascot(blink: Self.pulse(t, at: 0.42, for: 0.24),
-                   toot: Self.pulse(t, at: 0.8, for: 0.36),
-                   waves: max(0, (t - 0.85) / 0.12),
-                   lean: Mascot.lean(t, call: 0.8))
-                .frame(width: 196, height: 196)
-                // the launch screen already shows the mascot in this pose, so it starts there with a hop, never a
-                // fade in (that blinked it out for a frame)
-                .scaleEffect(1 + 0.07 * Self.pulse(t, at: 0.02, for: 0.3), anchor: .bottom)
+        GeometryReader { geo in
+            let reach = 2.4 * max(geo.size.width, geo.size.height)
+            TimelineView(.animation(paused: still)) { tl in
+                // the clock starts at the first frame drawn once the app is active: before that iOS is still crossfading
+                // from the launch screen, and a clock started earlier played half the animation behind it
+                let first = clock.start ?? (phase == .active ? { clock.start = tl.date; Self.log.info("splash clock start"); return tl.date }() : nil)
+                let t = Self.frozen ?? (still ? 0 : first.map { tl.date.timeIntervalSince($0) } ?? 0)
+                Horn.call(t, at: 0.1)
+                    .frame(width: Self.box, height: Self.box)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background {   // the launch screen's flat blue first, the icon's gradient a moment later
+                        ZStack {
+                            Color("LaunchBackground")
+                            LinearGradient(colors: [Color(light: 0x2FA0FF, dark: 0x06264D), Color(light: 0x0A45C8, dark: 0x010B16)], startPoint: .top, endPoint: .bottom)
+                                .opacity(min(1, t / 0.3))
+                        }
+                    }
+            }
+            .mask {
+                Rectangle().overlay {
+                    Circle().frame(width: reach, height: reach)
+                        .scaleEffect(opening && !still ? 1 : 0.0001)
+                        .position(x: geo.size.width / 2 + Self.box * Horn.mouth.x, y: geo.size.height / 2 + Self.box * Horn.mouth.y)
+                        .blendMode(.destinationOut)
+                }
+                .compositingGroup()
+            }
+            .opacity(opening && still ? 0 : 1)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color("LaunchBackground"))   // the launch screen's own color, so boot never jumps
         .ignoresSafeArea()
+        .allowsHitTesting(!opening)
         .accessibilityHidden(true)
-        .task {   // done 1.35 s after the first frame, however late that frame came
+        .task {   // opens 1.25 s after the first frame, however late that frame came
             if Self.frozen != nil { return }   // a QA still never leaves
             while clock.start == nil { try? await Task.sleep(for: .milliseconds(30)) }
-            try? await Task.sleep(for: .seconds(still ? 0.5 : 1.35))
+            try? await Task.sleep(for: .seconds(still ? 0.5 : 1.25))
             for _ in 0..<30 where !JournalFeedService.ready { try? await Task.sleep(for: .milliseconds(50)) }   // Home whole, 1.5 s at most
             Self.log.info("splash done, ready \(JournalFeedService.ready)")
+            withAnimation(still ? .easeOut(duration: 0.3) : .easeIn(duration: 0.5)) { opening = true }
+            try? await Task.sleep(for: .seconds(0.52))
             done()
-            try? await Task.sleep(for: .seconds(0.45))   // the fade
             Self.finished = true
         }
     }

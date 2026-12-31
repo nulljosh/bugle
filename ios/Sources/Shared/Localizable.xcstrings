@@ -19301,7 +19301,7 @@
         }
       }
     },
-    "Swipe right on a story, or press and hold it, to save it here. Saved stories open without a connection." : {
+    "Swipe left on a story, or press and hold it, to save it here. Saved stories open without a connection." : {
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -19312,19 +19312,19 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wische bei einem Artikel nach rechts oder halte ihn gedrückt, um ihn hier zu merken. Gemerkte Artikel öffnen sich auch offline."
+            "value" : "Wische bei einem Artikel nach links oder halte ihn gedrückt, um ihn hier zu merken. Gemerkte Artikel öffnen sich auch offline."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Desliza a la derecha en una noticia o mantenla pulsada para guardarla aquí. Las noticias guardadas se abren sin conexión."
+            "value" : "Desliza a la izquierda en una noticia o mantenla pulsada para guardarla aquí. Las noticias guardadas se abren sin conexión."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayez un article vers la droite ou maintenez-le pour l'enregistrer ici. Les articles enregistrés s'ouvrent hors connexion."
+            "value" : "Balayez un article vers la gauche ou maintenez-le pour l'enregistrer ici. Les articles enregistrés s'ouvrent hors connexion."
           }
         },
         "he" : {
@@ -19336,85 +19336,85 @@
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "किसी कहानी पर दाईं ओर स्वाइप करें, या उसे दबाकर रखें, ताकि वह यहाँ सहेजी जाए। सहेजी गई कहानियाँ बिना कनेक्शन के खुलती हैं।"
+            "value" : "किसी कहानी पर बाईं ओर स्वाइप करें, या उसे दबाकर रखें, ताकि वह यहाँ सहेजी जाए। सहेजी गई कहानियाँ बिना कनेक्शन के खुलती हैं।"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Geser berita ke kanan, atau tekan lama, untuk menyimpannya di sini. Berita tersimpan dapat dibuka tanpa koneksi."
+            "value" : "Geser berita ke kiri, atau tekan lama, untuk menyimpannya di sini. Berita tersimpan dapat dibuka tanpa koneksi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scorri a destra su un articolo, o tienilo premuto, per salvarlo qui. Gli articoli salvati si aprono anche offline."
+            "value" : "Scorri a sinistra su un articolo, o tienilo premuto, per salvarlo qui. Gli articoli salvati si aprono anche offline."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "記事を右にスワイプするか長押しすると、ここに保存されます。保存した記事はオフラインでも開けます。"
+            "value" : "記事を左にスワイプするか長押しすると、ここに保存されます。保存した記事はオフラインでも開けます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "기사를 오른쪽으로 쓸거나 길게 눌러 여기에 저장하세요. 저장한 기사는 오프라인에서도 열립니다."
+            "value" : "기사를 왼쪽으로 쓸거나 길게 눌러 여기에 저장하세요. 저장한 기사는 오프라인에서도 열립니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Veeg naar rechts op een artikel of houd het vast om het hier te bewaren. Bewaarde artikelen openen ook zonder verbinding."
+            "value" : "Veeg naar links op een artikel of houd het vast om het hier te bewaren. Bewaarde artikelen openen ook zonder verbinding."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przesuń artykuł w prawo lub naciśnij go i przytrzymaj, aby zapisać go tutaj. Zapisane artykuły otwierają się bez połączenia."
+            "value" : "Przesuń artykuł w lewo lub naciśnij go i przytrzymaj, aby zapisać go tutaj. Zapisane artykuły otwierają się bez połączenia."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deslize uma notícia para a direita ou mantenha-a pressionada para salvá-la aqui. Notícias salvas abrem sem conexão."
+            "value" : "Deslize uma notícia para a esquerda ou mantenha-a pressionada para salvá-la aqui. Notícias salvas abrem sem conexão."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Смахните материал вправо или нажмите на него и удерживайте, чтобы сохранить его здесь. Сохраненные материалы открываются без подключения к сети."
+            "value" : "Смахните материал влево или нажмите на него и удерживайте, чтобы сохранить его здесь. Сохраненные материалы открываются без подключения к сети."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svep åt höger på en artikel, eller tryck länge på den, för att spara den här. Sparade artiklar öppnas utan anslutning."
+            "value" : "Svep åt vänster på en artikel, eller tryck länge på den, för att spara den här. Sparade artiklar öppnas utan anslutning."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir haberi burada kaydetmek için sağa kaydırın ya da basılı tutun. Kaydedilen haberler bağlantı olmadan açılır."
+            "value" : "Bir haberi burada kaydetmek için sola kaydırın ya da basılı tutun. Kaydedilen haberler bağlantı olmadan açılır."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vuốt phải một bài báo, hoặc nhấn giữ, để lưu vào đây. Các bài đã lưu mở được mà không cần kết nối."
+            "value" : "Vuốt trái một bài báo, hoặc nhấn giữ, để lưu vào đây. Các bài đã lưu mở được mà không cần kết nối."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在报道上向右轻扫或按住即可存储到这里。已存报道无需联网即可打开。"
+            "value" : "在报道上向左轻扫或按住即可存储到这里。已存报道无需联网即可打开。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "在報導上向右滑動或按住即可儲存到這裡。已儲存的報導不需連線即可開啟。"
+            "value" : "在報導上向左滑動或按住即可儲存到這裡。已儲存的報導不需連線即可開啟。"
           }
         }
       }

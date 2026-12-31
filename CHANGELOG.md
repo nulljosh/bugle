@@ -2,7 +2,13 @@
 
 Git tags are `bugle-vX.Y.Z`. Earlier history (as Journal, Inkpress and Coranto) is in git log.
 
-## Unreleased
+## 7.20.0
+A new look, taken from the icon. The brass bugle replaces the smiling horn everywhere: it sounds its call on a new splash and Home opens out of its bell, and it sits on a blue Briefing card at the top of Home. Brass marks what is selected, coral what is unread.
+
+Headlines get three lines beside a bigger picture, so they stop being cut down to nothing ("New report sheds light"). A story opens with its outlet in its own colour over a larger headline, and long lines stop at a comfortable width on iPad and the Mac. Outlets in Feeds wear their initials. The Briefing no longer repeats a headline as its own summary.
+
+Easier to use: buttons and grays that were too faint now read clearly, chips have bigger tap areas, Clear asks before it wipes History, headlines no longer run through the web tab bar, and the web's Feeds list works from the keyboard. The note on Saved had the swipe backwards.
+
 Sync works both ways. Remove a feed, unsave a story, or drop a topic or a mute on one device and it goes on the others too. Before, it came back.
 
 Summarize on the Podcasts list: the newest episode of five of your shows, each in three points, on one sheet. It reads the show notes first. In the apps, Summarize the Audio then listens to the episodes themselves, and Summarize on an episode's own page does the same for that one, all on your device. The apps need Apple Intelligence for this; the web reader works from the episode's transcript when the show shares one in its feed, and from the show notes when it does not. Turn on Summarize every day on that sheet and it opens by itself the first time you open Podcasts each day. In the apps, Use the audio every day then starts on the episodes themselves without a tap, downloading on Wi-Fi only.

@@ -6,13 +6,15 @@ import SwiftUI
 struct BriefingView: View {
     let stories: [Story]
     let open: (JournalEntry) -> Void
+    @ScaledMetric(relativeTo: .subheadline) private var disc = 28.0
     @StateObject private var listener = Listener()
     @Environment(\.dismiss) private var dismiss
 
     /// The first sentence of a story's text, or nothing when the feed sent none. A sentence ends at . ! or ? after a
     /// lowercase letter or digit, before a space or the end, so "B.C." and "U.S." do not cut it short.
     static func firstLine(_ e: JournalEntry) -> String {
-        let text = e.plainText.hasPrefix("Photograph:") ? "" : e.plainText   // the Guardian sends only a photo credit
+        var text = e.plainText.hasPrefix("Photograph:") ? "" : e.plainText   // the Guardian sends only a photo credit
+        while !e.title.isEmpty, text.hasPrefix(e.title) { text = String(text.dropFirst(e.title.count)).trimmingCharacters(in: .whitespacesAndNewlines) }   // some feeds open with the headline again
         let end = text.firstMatch(of: /[a-z0-9)\u{201D}\u{2019}][.!?](?=\s|$)/).map { $0.range.upperBound } ?? text.endIndex
         let line = String(text[..<end]).trimmingCharacters(in: .whitespaces)
         return line.count > 160 ? String(line.prefix(157)) + "\u{2026}" : line
@@ -29,8 +31,8 @@ struct BriefingView: View {
                 Section {
                     ForEach(Array(stories.enumerated()), id: \.element.id) { i, s in
                         Button { dismiss(); open(s.lead) } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Text("\(i + 1)").font(.title2.weight(.bold)).foregroundStyle(Color.bugleAccent).frame(minWidth: 24)
+                            HStack(alignment: .top, spacing: 12) {
+                                Text("\(i + 1)").font(.subheadline.weight(.bold)).foregroundStyle(.black.opacity(0.88)).frame(width: disc, height: disc).background(Color.brass, in: Circle())
                                 VStack(alignment: .leading, spacing: 4) {
                                     Kicker(entry: s.lead, saved: false, sources: s.publishers)
                                     Text(Headline.clean(s.lead.title, source: s.lead.sourceTitle)).font(.headline)
@@ -218,6 +220,8 @@ func briefingDemo() {
     assert(BriefingView.firstLine(e) == "The vote passed late on Sunday.", "briefing first line")
     let bc = JournalEntry(title: "t", url: "u", date: .now, htmlContent: "<p>The U.S. and B.C. agreed on Saturday. More soon.</p>")
     assert(BriefingView.firstLine(bc) == "The U.S. and B.C. agreed on Saturday.", "abbreviations do not end a sentence")
+    let twice = JournalEntry(title: "A vote", url: "u", date: .now, htmlContent: "<p>A vote</p><p>It passed on Sunday. More soon.</p>")
+    assert(BriefingView.firstLine(twice) == "It passed on Sunday.", "a repeated headline is not the first line")
     assert(BriefingView.minutes([Story(lead: e, entries: [e])]) == 1, "briefing minutes")
 }
 #endif

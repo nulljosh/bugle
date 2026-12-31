@@ -2,27 +2,31 @@
 
 Every feed, one timeline. A bugle calls everyone in at once; Bugle does that for the feeds you follow.
 
-## The mascot and the icon
-The horn come alive: its coil is a round smiling face (dot eyes with a highlight, pink cheeks, a small smile), the tube runs from a mouthpiece behind the face into a wide bell. Bugle blue on a white face; on the icon tile everything but the face's features is white. It blinks, swells its bell and sends three sound waves out of it.
+## The bugle and the icon
+A brass bugle on a sky-to-cobalt blue, a coral tassel, white sound leaving the bell. The icon came first (2026-12-30) and everything else follows it (7.20.0). The smiling horn mascot is retired.
 
-- `web/mascot.svg` (and `brand/mascot.svg`) is the source, a 240 grid. `Mascot.swift` draws the same shapes and animates them (`blink`, `toot`, `waves`).
-- Where it lives: the app icon, the launch screen and boot splash (the launch screen shows it from the first frame, even on a first launch while iOS sets up; it hops, blinks, leans back and toots three waves, then Home crossfades in, about a second and a half, a still fade under Reduce Motion), above the first-run topic picker (bobs, toots for every pick), the landing hero and the Get it section.
-- `../Bugle.icon` is the icon's source of truth (Icon Composer: the white mascot on the clrs blue gradient, a deep navy one in dark mode). `icon-1024.png` is the App Store icon, no alpha; the iOS and Watch sets are cut from it, the Mac one is inset to 824 px with 185 px corners. `../icon.svg` is the README copy, also `web/icon.svg` and the favicons.
-- `mark.svg` is the plain horn alone in `currentColor`, for one-colour places.
-- Clear space equal to the bell's height. Smallest size 16 px; at 29 px it still reads as a face with a horn.
+- `horn.svg` here (and `web/horn.svg`) is the bugle without its tile. `Horn.swift` draws the same shapes and moves them: `blow` swells the bell, `waves` leave it, `swing` turns the tassel, `lean` is the breath and the call.
+- Splash: the launch screen shows the bugle on flat blue; it leans back, sounds three waves, and Home opens out of the bell. About a second and a half. Reduce Motion gets it still, with a fade.
+- Where else it lives: the Briefing card on Home, the topic picker (sounds for every pick), loading and empty lists, the landing hero and the Get it section.
+- `../Bugle.icon` is the icon's source of truth. `icon-1024.png` is the App Store icon, no alpha; the iOS and Watch sets are cut from it, the Mac one is inset to 824 px with 185 px corners. `../icon.svg` is the README copy, also `web/icon.svg` and the favicons.
+- `mark.svg` is a plain horn in `currentColor`, for one-colour places.
 
 ## Colour
 | Role | Light | Dark |
 |---|---|---|
-| Accent: actions, links, the icon | `#0059B3` | `#5aa9ff` |
-| Icon gradient | `#0074D9` (clrs.cc Blue) to `#0059B3` | same |
+| Accent: actions, links, the icon | `#0A45C8` | `#5aa9ff` |
+| Behind white words | `#0A45C8` | `#1467E8` |
+| Brass: what is selected, Briefing numbers | `#FFC93C`, words on it `#1d1d1f` | same |
+| Coral: what is new, the unread dot | `#FF4F45` | same |
+| Briefing card | `#1674E8` to `#0A45C8` | same |
+| Splash | `#2FA0FF` to `#0A45C8` | `#06264D` to `#010B16` |
 | Text | `#1d1d1f` | `#f5f5f7` |
 | Secondary text | `#6e6e73` | `#98989d` |
 | Background | `#ffffff` | `#000000` |
 | Grouped surface | `#f5f5f7` | `#1c1c1e` |
 | Hairline | `#e5e5ea` | `#38383a` |
 
-Never brown, beige, purple or teal, and no decorative gradients. The only gradient fills are the icon tile; everything else that fades is a mask on glass.
+Brass and coral are fills, never words on white. Never brown, beige, purple or teal as a surface. The only gradient fills are the icon tile, the splash and the Briefing card; everything else that fades is a mask on glass.
 
 **Outlet colours.** Each newsroom wears its own colour, a light and dark pair that each pass 4.5:1 on white and on black (`BRAND` in `web/coverage.js`, `Outlet.brand` in `Coverage.swift`, checked by `test.mjs`): Hacker News orange, BBC and CBC red, The Guardian navy, NPR blue and so on. A newsroom's local desks take its colour (CBC Toronto is CBC red). Unknown feeds get one of ten fixed pairs by name. When everything on screen comes from one outlet, the whole reader takes its colour.
 
@@ -37,19 +41,21 @@ The system font everywhere: SF in the apps and on the web (`-apple-system, Blink
 
 ## Liquid glass
 Glass is for whatever floats over content: the tab bar, the story toolbar, the top story's headline.
-- Recipe: a translucent tint (white .62 light, `#2c2c2e` .62 dark; black .34 over photos), `backdrop-filter: blur(30px) saturate(190%)`, a 1 point bright top edge as an inset shadow, a soft drop shadow.
+- Recipe: a translucent tint (white .76 light, `#2c2c2e` .78 dark, so headlines never run through the tab bar's glyphs; black .34 over photos), `backdrop-filter: blur(30px) saturate(190%)`, a 1 point bright top edge as an inset shadow, a soft drop shadow.
 - It stays see-through, so what is under it shows. Over a photo the glass fades in from the top with a mask, so there is never a hard band across the picture.
 - White type on glass over photos, in both modes; each outlet uses its dark-mode colour there.
 
 ## Components
-- **Home:** a large title with the date under it, the Briefing as a round glass button at the top right, and search as its own tab that opens a glass field at the bottom (iOS 18 and later; iOS 17 keeps the field at the top). Filtered, the title names the filter and a glass button clears it.
+- **Home:** a large title with the date under it, the chips, the Briefing card, the top story, then rows. Search is its own tab that opens a glass field at the bottom (iOS 18 and later; iOS 17 keeps the field at the top). Filtered, the title names the filter and a glass button clears it.
 - **Collection chips:** Unread, Blindspots, Popular Left, Popular Right, Both Sides, Podcasts; each is a search word and a title.
-- **Unread:** an 8 point accent dot in the margin, so titles still start on one edge; read rows dim.
+- **Unread:** an 8 point coral dot in the margin, so titles still start on one edge; read rows dim.
 - **Layout:** Standard, or Compact (no pictures, no lead story, two lines a row), in Settings.
 - **Episode page:** the cover as a hero across the top third, blurred up under the glass bar, with a parallax as you scroll.
 - **Top story card:** the photo fills a 28 point card (4:3 on a phone, 16:9 wide, 480 at most); the outlet and headline sit on glass at its foot. Dark under the photo while it loads.
-- **Rows:** the outlet above the headline, time and sources beside it, the picture on the right, no disclosure arrows; read rows dim.
-- **Chips:** collections and followed topics, 36 tall; on means accent text on a 14 percent accent tint.
+- **Rows:** the outlet above the headline, time and sources beside it, an 84 point picture on the right, up to three lines of headline (two in Compact), no disclosure arrows; read rows dim.
+- **Feeds:** a 36 point tile of the outlet's initials in its colour.
+- **Story page:** the outlet in its colour, the headline at 28, then the date and reading time; the column stops at 720 on iPad and the Mac.
+- **Chips:** collections and followed topics, 36 tall to look at and 44 to tap; on is brass with dark words.
 - **Toolbars:** glyphs, never words. A round glass back button, then one glass capsule of actions (save, share, open).
 - **Tab bar:** native SwiftUI in the apps; on the web a glass capsule of three glyphs, labels kept for screen readers.
 - **Lists that can lose a row** swipe left to remove (Following, Muted); a feed swipes right for notifications.

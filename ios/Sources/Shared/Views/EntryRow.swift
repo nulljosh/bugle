@@ -13,21 +13,22 @@ struct EntryRow: View {
     var story: Story? = nil
 
     @AppStorage("compactList") private var compact = false
+    @ScaledMetric(relativeTo: .caption) private var dot = 4.0
 
     var body: some View {
         let read = library.isRead(entry)
         RowLink(entry: entry) {
             // News-app convention (Mobbin: Yahoo, Artifact, USA Today, NYT, Guardian): the outlet above the
             // headline, text on the left so every title starts on the same edge, the picture on the right.
-            HStack(spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
                     Kicker(entry: entry, saved: library.isSaved(entry), sources: story?.publishers ?? 1)
-                    FittedTitle(variants: Headline.variants(entry.title, source: entry.sourceTitle))
+                    FittedTitle(variants: Headline.variants(entry.title, source: entry.sourceTitle), lines: compact ? 2 : 3)
                         .foregroundStyle(read ? .secondary : .primary)
                 }
                 // unread: a dot in the margin, like Mail, so every title still starts on the same edge
                 .overlay(alignment: .topLeading) {
-                    if !read { Circle().fill(Color.bugleAccent).frame(width: 8, height: 8).offset(x: -11, y: 5).accessibilityHidden(true) }
+                    if !read { Circle().fill(Color.coral).frame(width: 8, height: 8).offset(x: -14, y: dot).accessibilityHidden(true) }
                 }
                 Spacer(minLength: 0)
                 if !compact {
@@ -96,14 +97,13 @@ struct SearchField: View {
                 .submitLabel(.search)
                 #endif
             if !text.isEmpty {
-                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
-                    .accessibilityLabel("Clear search")
+                Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary).frame(width: 44, height: 44).contentShape(Rectangle()) }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Clear search")
             }
         }
-        .padding(.horizontal, 14)
-        .frame(height: 44)
+        .padding(.leading, 14).padding(.trailing, text.isEmpty ? 14 : 0)
+        .frame(minHeight: 44)
         .background(Color.secondary.opacity(0.12), in: Capsule())   // content layer: a fill, not glass
     }
 }
@@ -118,14 +118,16 @@ enum Pasteboard {
     }
 }
 
-/// The longest headline variant that fits in two lines, so titles end on a word, not "…" (one line cut them to
-/// three words on a phone; Apple News allows two). The last child is the shortest variant, allowed to truncate.
+/// The longest headline variant that fits in three lines (two in Compact), so titles end on a word, not "…". Three is
+/// as tall as the picture beside it, and two cut headlines until they said nothing ("New report sheds light").
+/// The last child is the shortest variant, allowed to truncate.
 private struct FittedTitle: View {
     let variants: [String]
+    let lines: Int
     #if os(macOS)
-    private let twoLines: CGFloat = 34
+    private let line: CGFloat = 17
     #else
-    @ScaledMetric(relativeTo: .headline) private var twoLines: CGFloat = 44
+    @ScaledMetric(relativeTo: .headline) private var line: CGFloat = 22
     #endif
 
     @Environment(\.dynamicTypeSize) private var size
@@ -137,9 +139,9 @@ private struct FittedTitle: View {
         } else {
             ViewThatFits(in: .vertical) {
                 ForEach(variants, id: \.self) { Text($0).font(.headline).fixedSize(horizontal: false, vertical: true) }
-                Text(variants.last ?? "").font(.headline).lineLimit(2)
+                Text(variants.last ?? "").font(.headline).lineLimit(lines)
             }
-            .frame(maxWidth: .infinity, minHeight: twoLines, maxHeight: twoLines, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: line * CGFloat(lines), maxHeight: line * CGFloat(lines), alignment: .topLeading)
         }
     }
 }
@@ -151,7 +153,7 @@ private struct EntryThumbnail: View {
     let page: String
     let source: String
     @State private var preview: URL?
-    private let side: CGFloat = 56
+    private let side: CGFloat = 84
 
     var body: some View {
         Group {
@@ -180,7 +182,7 @@ private struct EntryThumbnail: View {
                     case .success(let image): image.resizable().aspectRatio(contentMode: .fill)
                     case .failure:
                         AsyncImage(url: fav) { p in
-                            if case .success(let icon) = p { icon.resizable().interpolation(.high).scaledToFit().frame(width: 28, height: 28) } else { monogram }
+                            if case .success(let icon) = p { icon.resizable().interpolation(.high).scaledToFit().frame(width: 36, height: 36) } else { monogram }
                         }
                     default: monogram
                     }
@@ -192,8 +194,22 @@ private struct EntryThumbnail: View {
     }
 
     private var monogram: some View {
-        Text(Self.initials(source)).font(.system(.body, weight: .bold)).foregroundStyle(Outlet.color(source))
+        Text(OutletTile.initials(source)).font(.title2.weight(.bold)).foregroundStyle(Outlet.color(source))
             .accessibilityHidden(true)   // a stand-in picture; the outlet is already read out
+    }
+}
+
+/// An outlet's mark in Feeds: its initials in its own color, like the web's `.tile`.
+struct OutletTile: View {
+    let name: String
+    @ScaledMetric(relativeTo: .body) private var side = 36.0
+
+    var body: some View {
+        Text(Self.initials(name)).font(.footnote.weight(.bold)).minimumScaleFactor(0.6).lineLimit(1)
+            .foregroundStyle(Outlet.color(name))
+            .frame(width: side, height: side)
+            .background(Outlet.color(name).opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityHidden(true)
     }
 
     /// "BBC" stays BBC; "Hacker News" is HN; "The Province" is P. Mirrors `initials` in web/read.html.

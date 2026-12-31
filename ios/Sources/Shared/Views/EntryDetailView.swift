@@ -147,8 +147,9 @@ struct EntryDetailView: View {
     // AttributedString containing one — every post starting with a banner image came up
     // blank. A web view also gets images, code blocks and links for free.
     private static func page(for entry: JournalEntry, textSize: Double, theme: ReaderTheme = .auto, extra: String = "") -> String {
+        let brand = Outlet.hex(entry.sourceTitle)
         let pinned = theme.colors.map { c in
-            "html, body { background: \(c.bg); color: \(c.text); color-scheme: \(theme == .light ? "light" : "dark"); } .date { color: \(c.sub); } a, a:visited { color: \(c.link) !important; }"
+            "html, body { background: \(c.bg); color: \(c.text); color-scheme: \(theme == .light ? "light" : "dark"); } .date { color: \(c.sub); } .src { color: \(theme == .light ? brand.light : brand.dark); } a, a:visited { color: \(c.link) !important; }"
         } ?? ""
         return """
         <!doctype html><html><head>
@@ -165,27 +166,30 @@ struct EntryDetailView: View {
             font: -apple-system-body;
             font-family: -apple-system, system-ui;
             font-size: \(Int(textSize))px; line-height: 1.5;
-            margin: 0; padding: 16px 20px \(entry.audioURL == nil ? 40 : 160)px;
+            max-width: 720px; margin: 0 auto; padding: 16px 20px \(entry.audioURL == nil ? 40 : 160)px;
             -webkit-text-size-adjust: 100%;
             overflow-wrap: break-word;
           }
-          h1 { font-size: 1.4em; margin: 0 0 4px; }
+          h1 { font-size: 1.65em; line-height: 1.2; letter-spacing: -.022em; text-wrap: pretty; margin: 0 0 8px; }
+          .src { font-size: .9em; font-weight: 600; margin: 0 0 4px; color: \(brand.light); }
+          @media (prefers-color-scheme: dark) { .src { color: \(brand.dark); } }
           h2 { font-size: 1.2em; margin: 24px 0 8px; }
           h3 { font-size: 1.05em; margin: 20px 0 8px; }
           p { margin: 0 0 14px; }
           img { max-width: 100%; height: auto; border-radius: 12px; }
           pre, table, blockquote { display: block; overflow-x: auto; }
           code { font-size: 0.9em; }
-          .date { color: gray; font-size: 13px; margin: 0 0 20px; }
+          .date { color: #6e6e73; font-size: 13px; margin: 0 0 20px; }
+          @media (prefers-color-scheme: dark) { .date { color: #98989d; } }
           /* links in the brand blue and underlined, not WebKit's default purple; Theme.swift bugleAccent */
-          a { color: #0059B3; text-decoration: underline; }
+          a { color: #0A45C8; text-decoration: underline; }
           @media (prefers-color-scheme: dark) { a { color: #5aa9ff; } }
           \(pinned)
           .c { margin: 0 0 16px; } .c.r { margin-left: 16px; } .c > .date { margin: 0 0 4px; }   /* HN comments */
-          .hero { width: 100%; max-height: 50vh; object-fit: cover; border-radius: 12px; margin: 0 0 16px; }
+          .hero { width: 100%; max-height: 50vh; object-fit: cover; border-radius: 16px; margin: 0 0 16px; }
           /* An episode's cover as the hero, Apple Podcasts style: the art blurred across the top third, under the glass
              bar, fading into the page, with the sharp square centered on it. */
-          .cover { position: relative; max-width: none; height: 38vh; margin: -16px -20px 16px; padding: calc(env(safe-area-inset-top) + 8px) 0 16px;
+          .cover { position: relative; max-width: none; width: 100vw; height: 38vh; margin: -16px calc(50% - 50vw) 16px; padding: calc(env(safe-area-inset-top) + 8px) 0 16px;
                    display: flex; justify-content: center; align-items: center; }
           .cover::before { content: ""; position: absolute; inset: 0; background: var(--art) center / cover; filter: blur(48px) saturate(1.6);
                            transform: translateY(calc(var(--y, 0) * .5px)) scale(calc(1.3 + var(--pull, 0) / 300)); opacity: .9; -webkit-mask-image: linear-gradient(#000 55%, transparent); }
@@ -194,6 +198,7 @@ struct EntryDetailView: View {
                        transform: translateY(calc(var(--y, 0) * .3px)) scale(calc(1 - var(--y, 0) / 1500)); opacity: calc(1 - var(--y, 0) / 400); }
         </style></head><body>
         \(entry.audioURL != nil ? heroImage(for: entry) : "")
+        \(entry.sourceTitle.isEmpty ? "" : "<p class=\"src\">\(escape(entry.sourceTitle))</p>")
         <h1>\(escape(entry.title))</h1>
         <p class="date">\(byline(for: entry))</p>
         \(entry.audioURL == nil ? heroImage(for: entry) : "")
@@ -230,7 +235,7 @@ struct EntryDetailView: View {
 
     private static func byline(for entry: JournalEntry) -> String {
         let dateString = entry.date.formatted(date: .long, time: .omitted)
-        return [escape(entry.sourceTitle), dateString, entry.listenTime ?? entry.readingTime ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        return [dateString, entry.listenTime ?? entry.readingTime ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private static func heroImage(for entry: JournalEntry) -> String {

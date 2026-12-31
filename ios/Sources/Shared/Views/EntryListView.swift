@@ -217,7 +217,7 @@ struct EntryListView: View {
             // Searching for a word that is not an outlet offers to follow it.
             let followable = !q.isEmpty && Outlet.of(q) == nil && !store.feeds.contains { $0.title.caseInsensitiveCompare(q) == .orderedSame }
                 && !Coverage.isCollection(q) && q.caseInsensitiveCompare(Coverage.podcasts) != .orderedSame
-            TopicBar(query: $query, topics: $topics, muted: $muted, followable: followable, briefing: inline ? { briefing = true } : nil).listRowSeparator(.hidden)
+            TopicBar(query: $query, topics: $topics, muted: $muted, followable: followable).listRowSeparator(.hidden)
             if q.caseInsensitiveCompare(Coverage.podcasts) == .orderedSame && !feed.episodes.isEmpty {
                 ShowsRow(episodes: feed.episodes) { query = $0 }
                 if Assist.ready {
@@ -225,14 +225,18 @@ struct EntryListView: View {
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 16, trailing: 20)).listRowSeparator(.hidden)
                 }
             }
+            if q.isEmpty, !searching, !shown.isEmpty {
+                BriefingCard(stories: Array(Coverage.today(feed.stories).prefix(5))) { briefing = true }
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 8, trailing: 20)).listRowSeparator(.hidden)
+            }
             if let hero { HeroRow(entry: hero.lead, library: library, story: hero).listRowSeparator(.hidden) }
             ForEach(shown.filter { $0.id != hero?.id }) { EntryRow(entry: $0.lead, library: library, story: $0) }
             let locked = Coverage.needsPro(q) && !pro.isPro
             if locked { ProCollectionNote() }
             if !q.isEmpty && !locked && shown.isEmpty && !feed.isLoading && feed.loadedOnce {
-                // empty: the mascot, still, over the reason
+                // empty: the bugle, at rest, over the reason
                 VStack(spacing: 12) {
-                    MascotLoop(tooting: false, size: 80)
+                    HornLoop(tooting: false, size: 140)
                     Text(q.caseInsensitiveCompare(Coverage.blindspots) == .orderedSame ? "No blindspots right now."
                      : q.caseInsensitiveCompare(Coverage.podcasts) == .orderedSame ? "No episodes yet. Follow a podcast in Feeds."
                      : q.caseInsensitiveCompare(Coverage.unread) == .orderedSame ? "All caught up."
@@ -246,11 +250,14 @@ struct EntryListView: View {
         .refreshable { await feed.refresh(feeds: store.feeds) }
         .overlay {
             if shown.isEmpty && !(Coverage.needsPro(q) && !pro.isPro) && (feed.isLoading || !feed.loadedOnce) {   // podcasts can land before the news: still loading, not empty
-                MascotLoop()   // the mascot sounds its call while the feeds come in
+                HornLoop()   // the bugle sounds while the feeds come in
                     .accessibilityElement().accessibilityLabel("Loading")
             } else if feed.entries.isEmpty {
-                ContentUnavailableView { Label { Text("No entries yet") } icon: { MascotLoop(tooting: false, size: 88) } }
+                ContentUnavailableView { Label { Text("No entries yet") } icon: { HornLoop(tooting: false, size: 140) } }
                     description: { Text("Add a feed or pull to refresh") }
+                    actions: {
+                        if store.feeds.isEmpty { Button("Feeds") { tab = 1 } } else { Button("Refresh") { Task { await feed.refresh(feeds: store.feeds) } } }
+                    }
             }
         }
         #if os(iOS)
@@ -261,7 +268,6 @@ struct EntryListView: View {
             if !inline {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !q.isEmpty && title != "Search" { Button { query = "" } label: { Label("Show All", systemImage: "xmark") } }
-                    if title != "Search" { Button { briefing = true } label: { Label("Briefing", systemImage: "list.number") } }
                 }
             }
         }

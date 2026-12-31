@@ -38,6 +38,7 @@ jobs:
           go warm 60; rm out/*warm.png
           for look in light dark; do
             xcrun simctl ui $u appearance $look
+            go splash-$look 6 -splashAt 0.75
             go home-$look 25
             go story-$look 30 -selectFirst
             go coverage-$look 30 -showCoverage

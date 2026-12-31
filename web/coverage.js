@@ -17,17 +17,17 @@ var Coverage = (function () {
   // Each outlet's own color, [light, dark], each at least 4.5:1 on white and on black (test.mjs checks). Black brands
   // (WSJ, Daily Wire) turn white in dark mode; HN orange is darkened in light mode so a 13 pt name stays readable.
   var BRAND = {
-    'Hacker News': ['#C24E00', '#FF7A1A'], 'BBC': ['#BB1919', '#FF6B6B'], 'CBC': ['#CC0000', '#FF6B6B'],
+    'Hacker News': ['#B84A00', '#FF7A1A'], 'BBC': ['#BB1919', '#FF6B6B'], 'CBC': ['#CC0000', '#FF6B6B'],
     'The Guardian': ['#052962', '#7FA8F0'], 'NPR': ['#1D6AA5', '#5AAEF0'], 'Global News': ['#1565C0', '#64A8FF'],
     'NBC News': ['#0A66B0', '#4CB6F5'], 'Wall Street Journal': ['#111111', '#F5F5F7'], 'National Post': ['#005A9C', '#63A4E0'],
     'Fox News': ['#003366', '#6FA3E0'], 'NY Post': ['#CC0000', '#FF6B6B'], 'NY Post Opinion': ['#CC0000', '#FF6B6B'],
     'Daily Wire': ['#111111', '#F5F5F7'], 'Vancouver Sun': ['#12599E', '#6AA6E6'], 'The Province': ['#C8102E', '#FF6B78'],
-    'Daring Fireball': ['#4A525A', '#A3ABB3'], 'Journal': ['#0059B3', '#5AA9FF'],
-    'Wired': ['#333333', '#BDBDBD'], 'Ars Technica': ['#C2410C', '#FF7A3D'], 'TechCrunch': ['#0A7A00', '#3DDC2F'], 'Macworld': ['#C8102E', '#FF6B6B']
+    'Daring Fireball': ['#4A525A', '#A3ABB3'], 'Journal': ['#0A45C8', '#5AA9FF'],
+    'Wired': ['#333333', '#BDBDBD'], 'Ars Technica': ['#B83C0A', '#FF7A3D'], 'TechCrunch': ['#0A7A00', '#3DDC2F'], 'Macworld': ['#C8102E', '#FF6B6B']
   };
   // A feed Bugle doesn't know gets a steady color from its name, from this set (same contrast rule, no purple or teal).
   // ponytail: a name hash, not the site's own color; read its theme-color if someone wants the real brand.
-  var PALETTE = [['#C62828', '#FF6B6B'], ['#C24E00', '#FF8A3D'], ['#2E7D32', '#5FD068'], ['#1565C0', '#64A8FF'],
+  var PALETTE = [['#C62828', '#FF6B6B'], ['#B84A00', '#FF8A3D'], ['#2E7D32', '#5FD068'], ['#1565C0', '#64A8FF'],
     ['#1A3A6B', '#7FA8F0'], ['#C2185B', '#FF6FA5'], ['#B00020', '#FF5C7A'], ['#1B5E20', '#66BB6A'], ['#455A64', '#A3B4BD'], ['#0D47A1', '#82B1FF']];
   var FAMILY = { 'CBC ': 'CBC', 'Global ': 'Global News', 'BBC ': 'BBC', 'NY Post ': 'NY Post' };
   function colors(source) {

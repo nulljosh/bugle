@@ -19,7 +19,7 @@ struct EpisodeBar: View {
             Button { player.start(entry) } label: {
                 Label(Player.positions[entry.id] == nil ? "Play" : "Resume", systemImage: "play.fill")
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 48)
-                    .foregroundStyle(.white).background(Color.bugleAccent, in: Capsule())
+                    .foregroundStyle(.white).background(Color.bugleFill, in: Capsule())
             }
             .keyboardShortcut("l")
             Button { player.toggleQueue(entry) } label: {

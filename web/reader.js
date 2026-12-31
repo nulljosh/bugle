@@ -74,7 +74,7 @@ function renderEntries() {
   if (only) { Coverage.paint(root, only); root.dataset.outlet = only; }
   else { delete root.dataset.outlet; root.style.removeProperty('--c'); root.style.removeProperty('--cd'); }   // or unknown outlets inherit it
   renderStories(document.getElementById('entries'), shown, open, !q && document.body.dataset.layout !== 'compact',
-    q === 'blindspots' ? 'No blindspots right now.' : q === 'unread' ? 'All caught up.' : Coverage.collection(q) ? 'Nothing here right now.' : loading && !shown.length ? 'Loading…' : q === 'podcasts' ? 'No episodes yet. Follow a podcast in Feeds.' : q ? 'No stories match \u201C' + q + '\u201D.' : 'No entries yet. Add a feed or pull to refresh.');
+    q === 'blindspots' ? 'No blindspots right now.' : q === 'unread' ? 'All caught up.' : Coverage.collection(q) ? 'Nothing here right now.' : loading && !shown.length ? 'Loading…' : q === 'podcasts' ? 'No episodes yet. Follow a podcast in Feeds.' : q ? 'No stories match \u201C' + document.getElementById('q').value.trim() + '\u201D.' : 'No entries yet. Add a feed or pull to refresh.', !q);
   if (q === 'podcasts' && window.Player && episodes.length) {
     var list = document.getElementById('entries');
     if (window.Digest) {   // several shows in three points each (briefing.js)
@@ -91,16 +91,19 @@ function renderEntries() {
 
 document.getElementById('q').addEventListener('input', function () { clearTimeout(this._t); this._t = setTimeout(renderEntries, 120); });
 
+function tile(name) { var t = Coverage.paint(el('span', 'thumb mono tile', initials(name)), name); t.setAttribute('aria-hidden', 'true'); return t; }
+
 function renderFeeds() {
   var following = document.getElementById('following');
   following.innerHTML = '';
   feeds.forEach(function (f, i) {
     var row = el('div', 'row');
-    var txt = el('span', 'txt');
+    var txt = el('span', 'txt'), go = function () { document.getElementById('q').value = f.title; location.hash = '#home'; renderEntries(); };
+    row.appendChild(tile(f.title));
     txt.appendChild(Coverage.paint(el('b', 'oc', f.title), f.title)); txt.appendChild(el('small', '', dead[f.url] ? (/(^|\.)cbc\.ca$/.test(new URL(f.url).hostname) ? 'CBC blocks web readers. It loads in the iPhone and Mac app.' : 'Not loading right now') : Coverage.about(f)));
     // Tap an outlet to read just it: Home searches for it and takes its color.
-    txt.style.cursor = 'pointer';
-    txt.onclick = function () { document.getElementById('q').value = f.title; location.hash = '#home'; renderEntries(); };
+    row.style.cursor = 'pointer'; row.setAttribute('role', 'button'); row.onclick = go;
+    row.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
     row.appendChild(txt);
     var unread = entries.filter(function (e) { return e.source === f.title && !Library.isRead(e); }).length;
     if (unread) row.appendChild(el('small', 'count', String(unread)));
@@ -121,7 +124,7 @@ function renderFeeds() {
     var btn = el('button', 'row');
     var txt = el('span', 'txt');
     txt.appendChild(Coverage.paint(el('b', 'oc', s.title), s.title)); txt.appendChild(el('small', '', Coverage.about(s)));
-    btn.appendChild(txt); btn.appendChild(el('span', 'act', '+'));
+    btn.appendChild(tile(s.title)); btn.appendChild(txt); btn.appendChild(el('span', 'act', '+'));
     btn.setAttribute('aria-label', 'Follow ' + s.title);
     btn.onclick = function () { feeds.push(s); save(); renderFeeds(); refresh(); };
     var li = el('li'); li.appendChild(btn); suggested.appendChild(li);
@@ -144,7 +147,7 @@ function renderLocal() {
     var on = feeds.some(function (x) { return x.url === f.url; });
     var btn = el('button', 'row'), txt = el('span', 'txt');
     txt.appendChild(Coverage.paint(el('b', 'oc', f.title), f.title)); txt.appendChild(el('small', '', region));
-    btn.appendChild(txt); btn.appendChild(el('span', 'act', on ? 'Following' : '+'));
+    btn.appendChild(tile(f.title)); btn.appendChild(txt); btn.appendChild(el('span', 'act', on ? 'Following' : '+'));
     btn.setAttribute('aria-label', (on ? 'Read ' : 'Follow ') + f.title);
     btn.onclick = on ? function () { document.getElementById('q').value = f.title; location.hash = '#home'; renderEntries(); }
       : function () { feeds.push(f); save(); renderFeeds(); refresh(); };
@@ -158,6 +161,7 @@ function show(e) {
   document.getElementById('open').href = e.url;
   var box = document.getElementById('article');
   box.innerHTML = '';
+  if (e.source) { var k = el('p', 'kick'); k.appendChild(Coverage.paint(el('span', 'src oc', e.source), e.source)); box.appendChild(k); }
   box.appendChild(el('h2', '', e.title));
   var meta = box.appendChild(el('p', 'meta', ''));
   // Feed HTML is untrusted: parse it inert and drop scripts and event handlers before
@@ -169,7 +173,7 @@ function show(e) {
       if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
     });
   });
-  meta.textContent = [e.source, dateText(e.date, 'long'), listenTime(e) || readingTime(frag.body.textContent)].filter(Boolean).join(' · ');
+  meta.textContent = [dateText(e.date, 'long'), listenTime(e) || readingTime(frag.body.textContent)].filter(Boolean).join(' · ');
   listen.hidden = !window.speechSynthesis || !!e.audio;   // an episode plays its own audio instead
   // the story's picture under the headline, like the app, unless the body already opens with pictures
   if (e.image && !frag.querySelector('img')) {

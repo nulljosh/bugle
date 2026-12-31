@@ -42,19 +42,19 @@ struct Outlet {
     /// Each outlet's own color (light, dark), the same table as web/coverage.js, where test.mjs checks every pair is
     /// 4.5:1 on white and on black. Anything else gets Bugle blue.
     static let brand: [String: (light: UInt32, dark: UInt32)] = [
-        "Hacker News": (0xC24E00, 0xFF7A1A), "BBC": (0xBB1919, 0xFF6B6B), "CBC": (0xCC0000, 0xFF6B6B),
+        "Hacker News": (0xB84A00, 0xFF7A1A), "BBC": (0xBB1919, 0xFF6B6B), "CBC": (0xCC0000, 0xFF6B6B),
         "The Guardian": (0x052962, 0x7FA8F0), "NPR": (0x1D6AA5, 0x5AAEF0), "Global News": (0x1565C0, 0x64A8FF),
         "NBC News": (0x0A66B0, 0x4CB6F5), "Wall Street Journal": (0x111111, 0xF5F5F7), "National Post": (0x005A9C, 0x63A4E0),
         "Fox News": (0x003366, 0x6FA3E0), "NY Post": (0xCC0000, 0xFF6B6B), "NY Post Opinion": (0xCC0000, 0xFF6B6B),
         "Daily Wire": (0x111111, 0xF5F5F7), "Vancouver Sun": (0x12599E, 0x6AA6E6), "The Province": (0xC8102E, 0xFF6B78),
-        "Daring Fireball": (0x4A525A, 0xA3ABB3), "Journal": (0x0059B3, 0x5AA9FF),
-        "Wired": (0x333333, 0xBDBDBD), "Ars Technica": (0xC2410C, 0xFF7A3D), "TechCrunch": (0x0A7A00, 0x3DDC2F), "Macworld": (0xC8102E, 0xFF6B6B),
+        "Daring Fireball": (0x4A525A, 0xA3ABB3), "Journal": (0x0A45C8, 0x5AA9FF),
+        "Wired": (0x333333, 0xBDBDBD), "Ars Technica": (0xB83C0A, 0xFF7A3D), "TechCrunch": (0x0A7A00, 0x3DDC2F), "Macworld": (0xC8102E, 0xFF6B6B),
     ]
 
     /// A feed Bugle doesn't know gets a steady color from its name (same set and hash as web/coverage.js).
     /// ponytail: a name hash, not the site's own color; read its theme-color if someone wants the real brand.
     static let palette: [(light: UInt32, dark: UInt32)] = [
-        (0xC62828, 0xFF6B6B), (0xC24E00, 0xFF8A3D), (0x2E7D32, 0x5FD068), (0x1565C0, 0x64A8FF), (0x1A3A6B, 0x7FA8F0),
+        (0xC62828, 0xFF6B6B), (0xB84A00, 0xFF8A3D), (0x2E7D32, 0x5FD068), (0x1565C0, 0x64A8FF), (0x1A3A6B, 0x7FA8F0),
         (0xC2185B, 0xFF6FA5), (0xB00020, 0xFF5C7A), (0x1B5E20, 0x66BB6A), (0x455A64, 0xA3B4BD), (0x0D47A1, 0x82B1FF),
     ]
 
@@ -66,6 +66,12 @@ struct Outlet {
         if let f = family.first(where: { source.hasPrefix($0.prefix) }) { return brand[f.outlet]! }
         let h = source.utf16.reduce(UInt32(0)) { $0 &* 31 &+ UInt32($1) }
         return palette[Int(h % UInt32(palette.count))]
+    }
+
+    /// The same pair as CSS colors, for the story page.
+    static func hex(_ source: String) -> (light: String, dark: String) {
+        let c: (light: UInt32, dark: UInt32) = source.isEmpty ? (0x0A45C8, 0x5AA9FF) : colors(source)
+        return (String(format: "#%06X", c.light), String(format: "#%06X", c.dark))
     }
 
     static func color(_ source: String) -> Color {

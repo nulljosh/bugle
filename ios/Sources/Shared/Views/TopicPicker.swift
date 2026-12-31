@@ -6,7 +6,9 @@ struct TopicPicker: View {
     @Binding var topics: String
     let done: () -> Void
     @Environment(\.accessibilityReduceMotion) private var still
-    /// When the last chip was picked: the mascot toots for it.
+    /// Fewer columns as the text grows, so no topic is cut.
+    @ScaledMetric(relativeTo: .subheadline) private var column = 104.0
+    /// When the last chip was picked: the bugle sounds for it.
     @State private var tooted = Date.distantPast
     static let words = ["AI", "Climate", "Economy", "Election", "Housing", "Markets", "Oil", "Space", "Health",
                         "Canada", "Vancouver", "China", "Ukraine", "Apple", "Tesla", "Crypto"]
@@ -15,23 +17,18 @@ struct TopicPicker: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    // the mascot bobs while you choose and sounds its horn for every pick
+                    // the bugle sounds for every pick
                     TimelineView(.animation(paused: still)) { tl in
-                        let t = tl.date.timeIntervalSinceReferenceDate, since = tl.date.timeIntervalSince(tooted)
-                        Mascot(blink: Splash.pulse(t.truncatingRemainder(dividingBy: 4), at: 3.6, for: 0.16),
-                               toot: Splash.pulse(since, at: 0.12, for: 0.3), waves: max(0, (since - 0.15) / 0.1),
-                               lean: Mascot.lean(since, call: 0.12))
-                            .frame(width: 96, height: 96)
-                            .offset(y: still ? 0 : sin(t * 2.2) * 3)
+                        Horn.call(still ? 0 : tl.date.timeIntervalSince(tooted), sound: .bugleAccent).frame(width: 150, height: 150)
                     }
                     .frame(maxWidth: .infinity)
                     Text("Pick a few. Each one becomes a chip on Home, and you can change them any time.")
-                        .foregroundStyle(.secondary)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
+                        .foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: column), spacing: 8)], spacing: 4) {
                         ForEach(Self.words, id: \.self) { w in
                             let on = Topics.has(w, in: topics)
                             Button(w) { topics = Topics.toggled(w, in: topics); tooted = .now }
-                                .buttonStyle(Chip(on: on)).frame(maxWidth: .infinity)
+                                .buttonStyle(Chip(on: on, wide: true))
                                 .accessibilityAddTraits(on ? .isSelected : [])
                         }
                     }
@@ -41,7 +38,7 @@ struct TopicPicker: View {
             .navigationTitle("What do you follow?")
             .safeAreaInset(edge: .bottom) {
                 Button { done() } label: { Text("Continue").frame(maxWidth: .infinity, minHeight: 48) }
-                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule)
+                    .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).tint(.bugleFill)
                     .padding(.horizontal, 20).padding(.bottom, 8)
             }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Not now") { done() } } }

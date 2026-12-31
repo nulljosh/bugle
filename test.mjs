@@ -211,6 +211,7 @@ test("pictures load over https; BBC podcast art asks for 480 px", () => {
 (await import("node:vm")).runInThisContext(readFileSync(new URL("./web/briefing.js", import.meta.url), "utf8"));
 test("briefing first line skips abbreviations", () => {
   assert.equal(firstLine("The vote passed late on Sunday. Both sides claimed a win."), "The vote passed late on Sunday.");
+  assert.equal(firstLine("New report sheds light New report sheds light More than seven years on. Next.", "New report sheds light"), "More than seven years on.", "a repeated headline is not the first line");
   assert.equal(firstLine("The U.S. and B.C. agreed on Saturday. More soon."), "The U.S. and B.C. agreed on Saturday.");
 });
 test("the podcast digest takes one episode a show, five at most", () => {

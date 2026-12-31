@@ -2,30 +2,41 @@
 // reads it top to bottom with the browser's voice. Same picks and rules as BriefingView.swift. Uses reader.js's
 // stories, open and el, and the Now Playing sheet's styles.
 // A sentence ends at . ! or ? after a lowercase letter or digit, so "B.C." and "U.S." do not cut it short.
-function firstLine(text) {
-  text = (text || '').replace(/\s+/g, ' ').replace(/^Photograph:.*$/, '').trim();   // the Guardian sends only a photo credit
+function firstLine(text, title) {
+  text = (text || '').replace(/\s+/g, ' ').replace(/^Photograph:.*$/, '').trim();
+  while (title && text.indexOf(title) === 0) text = text.slice(title.length).trim();   // some feeds open with the headline again   // the Guardian sends only a photo credit
   var m = /[a-z0-9)\u201D\u2019][.!?](?=\s|$)/.exec(text), line = m ? text.slice(0, m.index + 2) : text;
   return line.length > 160 ? line.slice(0, 157) + '\u2026' : line;
 }
-function plain(html) { return new DOMParser().parseFromString(html || '', 'text/html').body.textContent || ''; }
+function plain(html) { return new DOMParser().parseFromString((html || '').replace(/<(?=\/?(p|div|br|li|h\d|fig\w+)\b)/gi, ' <'), 'text/html').body.textContent || ''; }
 
 var Briefing = (function () {
   var box = null;
+  function five() { return Coverage.today(stories).slice(0, 5); }
+  function length(list) {   // "5 stories · 4 min"
+    var words = list.reduce(function (n, st) { return n + (plain(st.lead.html).match(/\S+/g) || []).length; }, 0);
+    return list.length + ' stories \u00B7 ' + Math.max(1, Math.ceil(words / 230)) + ' min';
+  }
+  function card() {   // Home's way in: the icon's blue and its bugle
+    var li = el('li', 'brief-item'), b = li.appendChild(el('button', 'brief-card')), art = el('img');
+    b.appendChild(el('b', '', 'Briefing')); b.appendChild(el('small', '', length(five())));
+    art.src = 'horn.svg'; art.alt = ''; b.appendChild(art); b.onclick = show;
+    return li;
+  }
   function show() {
-    var five = Coverage.today(stories).slice(0, 5);
+    var list = five();
     if (!box) { box = document.createElement('dialog'); box.className = 'np brief'; document.body.appendChild(box);
       box.addEventListener('click', function (ev) { if (ev.target === box) box.close(); });
       box.addEventListener('close', function () { if (window.speechSynthesis) speechSynthesis.cancel(); }); }
     box.innerHTML = '';
-    var words = five.reduce(function (n, st) { return n + (plain(st.lead.html).match(/\S+/g) || []).length; }, 0);
     var top = el('div', 'np-top'); top.appendChild(el('b', '', 'Briefing'));
     var acts = el('span', 'acts');
     if (window.speechSynthesis) {
       var say = el('button', 'done', 'Listen');
       say.onclick = function () {
         if (speechSynthesis.speaking) { speechSynthesis.cancel(); say.textContent = 'Listen'; return; }
-        var u = new SpeechSynthesisUtterance(five.map(function (st, i) {
-          return (i + 1) + '. ' + st.lead.source + '. ' + Headline.clean(st.lead.title, st.lead.source) + '. ' + firstLine(plain(st.lead.html));
+        var u = new SpeechSynthesisUtterance(list.map(function (st, i) {
+          return (i + 1) + '. ' + st.lead.source + '. ' + Headline.clean(st.lead.title, st.lead.source) + '. ' + firstLine(plain(st.lead.html), st.lead.title);
         }).join('\n'));
         u.onend = function () { say.textContent = 'Listen'; };
         speechSynthesis.speak(u); say.textContent = 'Stop';
@@ -34,20 +45,20 @@ var Briefing = (function () {
     }
     var done = el('button', 'done', 'Done'); done.onclick = function () { box.close(); }; acts.appendChild(done);
     top.appendChild(acts); box.appendChild(top);
-    box.appendChild(el('div', 'np-label', five.length + ' stories \u00B7 ' + Math.max(1, Math.ceil(words / 230)) + ' min'));
+    box.appendChild(el('div', 'np-label', length(list)));
     var ul = el('ul', 'np-q');
-    five.forEach(function (st, i) {
+    list.forEach(function (st, i) {
       var li = el('li'), b = el('button', 'brief-row');
       b.appendChild(el('span', 'num', String(i + 1)));
       var t = el('span', 't'); t.appendChild(kicker(st.lead)); t.appendChild(el('b', '', Headline.clean(st.lead.title, st.lead.source)));
-      var line = firstLine(plain(st.lead.html)); if (line) t.appendChild(el('small', '', line));
+      var line = firstLine(plain(st.lead.html), st.lead.title); if (line) t.appendChild(el('small', '', line));
       b.appendChild(t); b.onclick = function () { box.close(); open(st.lead); };   // reader.js's open
       li.appendChild(b); ul.appendChild(li);
     });
     box.appendChild(ul);
     box.showModal();
   }
-  return { show: show };
+  return { show: show, card: card };
 })();
 
 // An episode in three points from the transcript its show shares; null when there is none or it did not work, and the
