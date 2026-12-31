@@ -7,7 +7,7 @@
 
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--size-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
-::selection { background: var(--accent); color: #fff; }
+::selection { background: var(--btn); color: #fff; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 img { max-width: 100%; height: auto; }

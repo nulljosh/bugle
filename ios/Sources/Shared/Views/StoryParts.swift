@@ -84,6 +84,7 @@ struct HeroRow: View {
                 }
                 .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 .padding(.vertical, 8)
+                .accessibilityValue(library.isRead(entry) ? "" : String(localized: "Unread"))
         }
         .contextMenu {
             Button { library.toggleSave(entry) } label: { Label(library.isSaved(entry) ? "Remove from Saved" : "Save", systemImage: "bookmark") }

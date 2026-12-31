@@ -58,6 +58,7 @@
 @media (max-width: 560px) {
   .hero { --u: 4.6vw; padding-bottom: calc(var(--u) * 12); }
   .win { width: 150vw; transform: perspective(900px) rotateX(32deg); }
+  .sky { display: none; }   /* no room beside the words: the keys ran into them */
   .chips span:nth-child(n+3) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .tok, .row { animation: none; } }

@@ -1,10 +1,9 @@
-// Home as Apple would build it: a large title with the date, the Briefing as a round glass button, and search as its
+// Home as Apple would build it: a large title with the date, and search as its
 // own round button beside the tab bar that swaps the bar for a glass field at the bottom (iOS 26's search tab).
 // Same as EntryListView.swift. Uses reader.js's renderEntries.
 var HomeHead = (function () {
   var q = document.getElementById('q'), title = document.getElementById('home-title'), clear = document.getElementById('clear-q');
   document.getElementById('home-date').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-  document.getElementById('brief-btn').onclick = function () { if (window.Briefing) Briefing.show(); };
   clear.onclick = function () { q.value = ''; renderEntries(); };
 
   function close() { document.body.classList.remove('searching'); q.value = ''; q.blur(); renderEntries(); }

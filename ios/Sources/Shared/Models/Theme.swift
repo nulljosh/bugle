@@ -1,9 +1,13 @@
 import SwiftUI
 
 extension Color {
-    // Matches --accent in brand/tokens.css (#0059B3) so the brand color is the same everywhere.
-    /// #0059B3 on light; on dark, Apple's dark system blue, since #0059B3 on black is under 3:1 for text.
-    static let bugleAccent = Color(light: 0x0059B3, dark: 0x0A84FF)
+    // Matches --accent in brand/tokens.css (#0A45C8) so the brand color is the same everywhere.
+    /// #0A45C8 on light, the icon's cobalt; on dark, its sky, since #0A45C8 on black is under 3:1 for text.
+    static let bugleAccent = Color(light: 0x0A45C8, dark: 0x5AA9FF)
+    /// The icon's brass, for what is selected, and its coral tassel, for what is new. Fills only, never words.
+    static let brass = Color(light: 0xFFC93C, dark: 0xFFC93C), coral = Color(light: 0xFF4F45, dark: 0xFF4F45)
+    /// Behind white words (Play, Continue, Sign In): white on the dark mode accent is under 4.5:1. --btn in web/tokens.css.
+    static let bugleFill = Color(light: 0x0A45C8, dark: 0x1467E8)
 }
 
 extension Color {
@@ -50,7 +54,7 @@ enum ReaderTheme: String, CaseIterable, Identifiable {
     var colors: (bg: String, text: String, sub: String, link: String)? {
         switch self {
         case .auto: nil
-        case .light: ("#ffffff", "#1d1d1f", "#6e6e73", "#0059b3")
+        case .light: ("#ffffff", "#1d1d1f", "#6e6e73", "#0A45C8")
         case .dusk: ("#2c2c2e", "#e5e5ea", "#aeaeb2", "#5aa9ff")
         case .black: ("#000000", "#f5f5f7", "#98989d", "#5aa9ff")
         }

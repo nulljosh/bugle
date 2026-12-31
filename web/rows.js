@@ -92,13 +92,14 @@ function heroRow(e, onOpen) {
 }
 
 // Fill a list. withHero puts the newest story with a picture (among the first five) on top, big.
-function renderStories(ul, list, onOpen, withHero, empty) {
+function renderStories(ul, list, onOpen, withHero, empty, withBrief) {
   ul.innerHTML = '';
-  if (!list.length) {   // empty or loading: the mascot over the reason; it hops while the feeds come in
-    var li = el('li', 'empty' + (/…$/.test(empty) ? ' loading' : '')), face = el('img', 'empty-mascot');
-    face.src = 'mascot.svg'; face.alt = ''; li.appendChild(face); li.appendChild(el('p', 'muted', empty)); ul.appendChild(li); return;
+  if (!list.length) {   // empty or loading: the bugle over the reason; it sounds while the feeds come in
+    var li = el('li', 'empty' + (/…$/.test(empty) ? ' loading' : '')), face = el('img', 'empty-horn');
+    face.src = 'horn.svg'; face.alt = ''; li.appendChild(face); li.appendChild(el('p', 'muted', empty)); ul.appendChild(li); return;
   }
   var hero = withHero ? list.slice(0, 5).find(function (e) { return e.image; }) : null;
+  if (withBrief && window.Briefing) ul.appendChild(Briefing.card());
   if (hero) ul.appendChild(heroRow(hero, onOpen));
   list.slice(0, 300).forEach(function (e) { if (e !== hero) ul.appendChild(storyRow(e, onOpen)); });
   requestAnimationFrame(fitTitles);
@@ -147,13 +148,14 @@ function fitTitles() {
   var bs = document.querySelectorAll('.title');
   if (!bs.length) return;
   var cs = getComputedStyle(bs[0]);
+  var lines = parseFloat(cs.maxHeight) / parseFloat(cs.lineHeight) || 1;
   measure.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
   bs.forEach(function (b) {
     var w = b.clientWidth, v = b._v || [b.title];
     if (!w) return;   // hidden screen: fit when it shows
     // The canvas estimate jumps close; the live row has the final say (fonts may still be loading).
-    // Two lines (wrapping wastes some of the second, hence 1.8).
-    var i = Math.max(0, v.findIndex(function (x) { return measure.measureText(x).width <= w * 1.8; }));
+    // Three lines, two in Compact (wrapping wastes the end of each, hence 0.9).
+    var i = Math.max(0, v.findIndex(function (x) { return measure.measureText(x).width <= w * lines * .9; }));
     for (b.textContent = v[i]; b.scrollHeight > b.clientHeight + 1 && i < v.length - 1;) b.textContent = v[++i];
   });
 }

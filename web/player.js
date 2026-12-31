@@ -216,6 +216,7 @@ var Player = (function () {
       var e = x.lead || x;   // Home's episodes are one-entry stories
       if (seen[e.source]) return; seen[e.source] = 1;
       var b = el('button', 'show'), img = el('img'); img.src = e.image || ''; img.alt = ''; img.referrerPolicy = 'no-referrer'; img.loading = 'lazy';
+      img.onerror = function () { img.replaceWith(tile(e.source)); };   // no art: the show's initials (reader.js)
       b.appendChild(img); b.appendChild(el('span', '', e.source)); b.onclick = function () { pick(e.source); };
       row.appendChild(b);
     });

@@ -53,7 +53,7 @@
       for (var i = 0; i < n; i++) {
         // stratified: alternate sides, each chip its own slice of height, jittered so none pile up
         var side = i % 2, slot = Math.floor(i / 2), slots = Math.ceil(n / 2);
-        var band = d.cls === 'far' ? 24 : 13;
+        var band = 13;
         var x = side ? 96 - band + rnd() * band - 4 : 2 + rnd() * band;
         var y = 4 + (slot + .15 + rnd() * .7) * (64 / slots);
         var hot = d.cls !== 'far' && rnd() < .25;

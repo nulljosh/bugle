@@ -36,7 +36,7 @@ struct HomeSplit<Home: View, Story: View>: View {
             home.navigationSplitViewColumnWidth(min: 340, ideal: 420)
         } detail: {
             NavigationStack(path: $path) {
-                ContentUnavailableView("Pick a story", systemImage: "newspaper").navigationDestination(for: JournalEntry.self, destination: story)
+                ContentUnavailableView { Label { Text("Pick a story") } icon: { HornLoop(tooting: false, size: 180) } }.navigationDestination(for: JournalEntry.self, destination: story)
             }
         }
     }

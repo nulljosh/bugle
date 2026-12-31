@@ -196,6 +196,8 @@ struct EntryListView: View {
     /// orange, BBC red. Several outlets: Bugle blue.
     private var accent: Color {
         let sources = Set(shown.map(\.lead.sourceTitle))
+        let q = query.trimmingCharacters(in: .whitespaces)   // a chip whose few stories share an outlet is still Bugle's own list
+        if Coverage.isCollection(q) || q.caseInsensitiveCompare("Podcasts") == .orderedSame { return .bugleAccent }
         return sources.count == 1 ? Outlet.color(sources.first!) : .bugleAccent
     }
 
@@ -213,11 +215,11 @@ struct EntryListView: View {
         let inFront = tab == (searching ? 3 : 0) && ((split && !searching) || path.wrappedValue.isEmpty)
         let digestReady = inFront && feed.loadedOnce && !feed.isLoading && !nowPlaying && !briefing && !pickTopics
         return List {
-            if inline { SearchField(text: $query).listRowSeparator(.hidden) }
+            if inline { SearchField(text: $query).listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 4, trailing: 20)).listRowSeparator(.hidden) }
             // Searching for a word that is not an outlet offers to follow it.
             let followable = !q.isEmpty && Outlet.of(q) == nil && !store.feeds.contains { $0.title.caseInsensitiveCompare(q) == .orderedSame }
                 && !Coverage.isCollection(q) && q.caseInsensitiveCompare(Coverage.podcasts) != .orderedSame
-            TopicBar(query: $query, topics: $topics, muted: $muted, followable: followable, briefing: inline ? { briefing = true } : nil).listRowSeparator(.hidden)
+            TopicBar(query: $query, topics: $topics, muted: $muted, followable: followable).listRowSeparator(.hidden)
             if q.caseInsensitiveCompare(Coverage.podcasts) == .orderedSame && !feed.episodes.isEmpty {
                 ShowsRow(episodes: feed.episodes) { query = $0 }
                 if Assist.ready {
@@ -225,14 +227,18 @@ struct EntryListView: View {
                         .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 16, trailing: 20)).listRowSeparator(.hidden)
                 }
             }
-            if let hero { HeroRow(entry: hero.lead, library: library, story: hero).listRowSeparator(.hidden) }
+            if q.isEmpty, !searching, !shown.isEmpty {
+                BriefingCard(stories: Array(Coverage.today(feed.stories).prefix(5))) { briefing = true }
+                    .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 12, trailing: 20)).listRowSeparator(.hidden)
+            }
+            if let hero { HeroRow(entry: hero.lead, library: library, story: hero).listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20)).listRowSeparator(.hidden) }
             ForEach(shown.filter { $0.id != hero?.id }) { EntryRow(entry: $0.lead, library: library, story: $0) }
             let locked = Coverage.needsPro(q) && !pro.isPro
             if locked { ProCollectionNote() }
             if !q.isEmpty && !locked && shown.isEmpty && !feed.isLoading && feed.loadedOnce {
-                // empty: the mascot, still, over the reason
+                // empty: the bugle, at rest, over the reason
                 VStack(spacing: 12) {
-                    MascotLoop(tooting: false, size: 80)
+                    HornLoop(tooting: false, size: 140)
                     Text(q.caseInsensitiveCompare(Coverage.blindspots) == .orderedSame ? "No blindspots right now."
                      : q.caseInsensitiveCompare(Coverage.podcasts) == .orderedSame ? "No episodes yet. Follow a podcast in Feeds."
                      : q.caseInsensitiveCompare(Coverage.unread) == .orderedSame ? "All caught up."
@@ -246,11 +252,14 @@ struct EntryListView: View {
         .refreshable { await feed.refresh(feeds: store.feeds) }
         .overlay {
             if shown.isEmpty && !(Coverage.needsPro(q) && !pro.isPro) && (feed.isLoading || !feed.loadedOnce) {   // podcasts can land before the news: still loading, not empty
-                MascotLoop()   // the mascot sounds its call while the feeds come in
+                HornLoop()   // the bugle sounds while the feeds come in
                     .accessibilityElement().accessibilityLabel("Loading")
             } else if feed.entries.isEmpty {
-                ContentUnavailableView { Label { Text("No entries yet") } icon: { MascotLoop(tooting: false, size: 88) } }
+                ContentUnavailableView { Label { Text("No entries yet") } icon: { HornLoop(tooting: false, size: 140) } }
                     description: { Text("Add a feed or pull to refresh") }
+                    actions: {
+                        if store.feeds.isEmpty { Button("Feeds") { tab = 1 } } else { Button("Refresh") { Task { await feed.refresh(feeds: store.feeds) } } }
+                    }
             }
         }
         #if os(iOS)
@@ -261,7 +270,6 @@ struct EntryListView: View {
             if !inline {
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     if !q.isEmpty && title != "Search" { Button { query = "" } label: { Label("Show All", systemImage: "xmark") } }
-                    if title != "Search" { Button { briefing = true } label: { Label("Briefing", systemImage: "list.number") } }
                 }
             }
         }

@@ -12,15 +12,11 @@ struct TopicBar: View {
     @Binding var topics: String
     @Binding var muted: String
     let followable: Bool
-    /// The Briefing chip; nil where Home has it in the toolbar instead.
-    var briefing: (() -> Void)? = nil
 
     var body: some View {
         let q = query.trimmingCharacters(in: .whitespaces)
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                // The Briefing first: today's five, numbered, to read or hear (Ground News's The Last 24).
-                if let briefing { Button { briefing() } label: { Label("Briefing", systemImage: "list.number") }.buttonStyle(Chip(on: false)) }
                 let unread = q.caseInsensitiveCompare(Coverage.unread) == .orderedSame
                 Button(LocalizedStringKey(Coverage.unread)) { query = unread ? "" : Coverage.unread }.buttonStyle(Chip(on: unread))
                     .accessibilityAddTraits(unread ? .isSelected : [])
@@ -52,22 +48,25 @@ struct TopicBar: View {
                 }
             }
         }
-        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 8, trailing: 20))
+        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
     }
 }
 
-/// A capsule like the web's `.chip`: gray, or tinted text on a pale tint when on. Plain fills, not Liquid Glass: chips
+/// A capsule like the web's `.chip`: gray, or the icon's brass when on. Plain fills, not Liquid Glass: chips
 /// scroll with the stories, and Apple keeps glass out of the content layer.
 struct Chip: ButtonStyle {
     var on = false
+    /// Fills its column, so a grid of chips lines up.
+    var wide = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .padding(.horizontal, 14)
-            .frame(minHeight: 36)   // grows with Dynamic Type instead of clipping
-            .foregroundStyle(on ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-            .background(on ? AnyShapeStyle(.tint.opacity(0.14)) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: 36)   // grows with Dynamic Type instead of clipping
+            .foregroundStyle(on ? AnyShapeStyle(Color.black.opacity(0.88)) : AnyShapeStyle(.primary))
+            .background(on ? AnyShapeStyle(Color.brass) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+            .frame(minHeight: 44).contentShape(Rectangle())   // 36 to look at, 44 to tap
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }

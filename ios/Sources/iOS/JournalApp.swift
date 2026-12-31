@@ -35,8 +35,8 @@ struct JournalApp: App {
     }
 }
 
-/// Home under the boot splash. The splash state lives in a view, not the App: a change to App state does not animate
-/// the views, so the fade cut straight to Home.
+/// Home under the boot splash. The splash state lives in a view, not the App: a change to App state rebuilds
+/// everything under it.
 struct BootView: View {
     @State private var splash = true
     /// Once per launch: the App rebuilds this view on every scene change, and only the first build has a splash.
@@ -46,9 +46,8 @@ struct BootView: View {
     var body: some View {
         ZStack {
             EntryListView().tint(.bugleAccent)
-            // the call, then Home fades up; the feeds have been loading underneath the whole time
-            if splash { Splash { splash = false }.transition(.opacity).zIndex(1) }
+            // the call, then Home opens out of the bell; the feeds have been loading underneath the whole time
+            if splash { Splash { splash = false }.zIndex(1) }
         }
-        .animation(.easeOut(duration: 0.4), value: splash)
     }
 }

@@ -15,7 +15,7 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            Grouped {
                 Section {
                     if let email = account.email {
                         LabeledContent("Signed in", value: email)
@@ -118,7 +118,7 @@ private struct SignInView: View {
                         Button {
                             Task { await account.signIn(email: email, password: password, store: store); if account.signedIn { dismiss() } }
                         } label: { Text("Sign In").frame(maxWidth: .infinity) }
-                            .buttonStyle(.borderedProminent)
+                            .buttonStyle(.borderedProminent).tint(.bugleFill)
                             .disabled(!ready || account.busy)
                         Button { Task { await account.signUp(email: email, password: password) } } label: {
                             Text("Create Account").frame(maxWidth: .infinity)

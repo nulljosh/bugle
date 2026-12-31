@@ -18,10 +18,10 @@ struct ManageFeedsView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            Grouped {
                 // Apple News keeps these under Following; here they sit above the feeds.
                 Section {
-                    NavigationLink { StoryList(title: "Saved", entries: library.saved, library: library, empty: "Swipe right on a story, or press and hold it, to save it here. Saved stories open without a connection.") } label: {
+                    NavigationLink { StoryList(title: "Saved", entries: library.saved, library: library, empty: "Swipe left on a story, or press and hold it, to save it here. Saved stories open without a connection.") } label: {
                         LabeledContent { Text("\(library.saved.count)") } label: { Label("Saved", systemImage: "bookmark") }
                     }
                     NavigationLink { StoryList(title: "History", entries: library.history, library: library, empty: "Stories you open show up here.", clear: library.clearHistory) } label: {
@@ -53,16 +53,17 @@ struct ManageFeedsView: View {
                     ForEach(FeedStore.local.first { $0.city == region }?.feeds ?? []) { feed in
                         let following = store.feeds.contains { $0.url == feed.url }
                         Button { if following { open(feed) } else { store.add(feed) } } label: {
-                            HStack {
+                            HStack(spacing: 12) {
+                                OutletTile(name: feed.title)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(feed.title).font(.body).foregroundStyle(Outlet.color(feed.title))
                                     Text(region).font(.caption).foregroundStyle(.secondary)
                                 }
-                                Spacer()
+                                Spacer(minLength: 0)
                                 if following { Text("Following").foregroundStyle(.secondary) } else { Image(systemName: "plus") }
                             }
                         }
-                        .tint(.primary)
+                        .rowButton()
                     }
                 } header: {
                     Text("Local news")
@@ -80,18 +81,22 @@ struct ManageFeedsView: View {
                     ForEach(store.feeds) { feed in
                         let alerts = Alerts.isOn(feed.title, in: notify)
                         Button { open(feed) } label: {
-                            HStack {
+                            HStack(spacing: 12) {
+                                OutletTile(name: feed.title)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(feed.title).font(.body).foregroundStyle(Outlet.color(feed.title))
                                     Text(dead.contains(feed.url) ? String(localized: "Not loading right now") : Self.about(feed)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                 }
-                                Spacer()
+                                Spacer(minLength: 0)
                                 let unread = entries.filter { $0.sourceTitle == feed.title && !library.isRead($0) }.count
                                 if unread > 0 { Text("\(unread)").foregroundStyle(.secondary).monospacedDigit().accessibilityLabel("\(unread) unread") }
                                 if alerts { Image(systemName: "bell.fill").foregroundStyle(.secondary).imageScale(.small).accessibilityLabel("Notifications on") }
                             }
                         }
-                        .tint(.primary)   // the caption stays gray, not the button's color
+                        .rowButton()
+                        .contextMenu {   // the swipe's twin, for a mouse
+                            Button("Unfollow", systemImage: "minus.circle", role: .destructive) { store.remove(at: IndexSet(store.feeds.indices.filter { store.feeds[$0].id == feed.id })) }
+                        }
                         #if os(iOS)
                         .swipeActions(edge: .leading) {
                             Button { Task { await Alerts.toggle(feed.title) } } label: {
@@ -121,17 +126,18 @@ struct ManageFeedsView: View {
                     Section("Suggested") {
                         ForEach(store.unsubscribedSeeds) { feed in
                             Button { store.add(feed) } label: {
-                                HStack {
+                                HStack(spacing: 12) {
+                                    OutletTile(name: feed.title)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(feed.title).font(.body).foregroundStyle(Outlet.color(feed.title))
                                         Text(Self.about(feed)).font(.caption)
                                             .foregroundStyle(.secondary).lineLimit(1)
                                     }
-                                    Spacer()
+                                    Spacer(minLength: 0)
                                     Image(systemName: "plus")
                                 }
                             }
-                            .tint(.primary)
+                            .rowButton()
                         }
                     }
                 }
@@ -179,6 +185,7 @@ struct StoryList: View {
     @ObservedObject var library: Library
     let empty: LocalizedStringKey
     var clear: (() -> Void)? = nil
+    @State private var asking = false
 
     var body: some View {
         List(entries) { EntryRow(entry: $0, library: library) }
@@ -187,7 +194,10 @@ struct StoryList: View {
             .navigationTitle(LocalizedStringKey(title))
             .navigationDestination(for: JournalEntry.self) { EntryDetailView(entry: $0, library: library) }
             .toolbar {
-                if let clear, !entries.isEmpty { ToolbarItem(placement: .primaryAction) { Button("Clear", role: .destructive, action: clear) } }
+                if let clear, !entries.isEmpty { ToolbarItem(placement: .primaryAction) { Button("Clear") { asking = true } } }
+            }
+            .confirmationDialog(LocalizedStringKey(title), isPresented: $asking, titleVisibility: .visible) {
+                Button("Clear", role: .destructive) { clear?() }
             }
     }
 }

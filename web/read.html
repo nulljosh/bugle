@@ -5,36 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Bugle, read</title>
 <meta name="description" content="Read all your RSS and Atom feeds in one merged timeline, in the browser.">
-<meta name="theme-color" content="#0059B3">
+<meta name="theme-color" content="#0A45C8">
 <link rel="icon" href="icon.svg?v=3">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="reader.css?v=7.21.0">
+<link rel="stylesheet" href="reader.css?v=7.27.0">
 <link rel="stylesheet" href="hn.css?v=7.9.0">
-<link rel="stylesheet" href="home.css?v=7.18.0">
-<link rel="stylesheet" href="themes.css?v=7.21.0">
-<link rel="stylesheet" href="player.css?v=7.22.0">
+<link rel="stylesheet" href="home.css?v=7.27.0">
+<link rel="stylesheet" href="themes.css?v=7.27.0">
+<link rel="stylesheet" href="player.css?v=7.27.0">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon-192.png?v=3">
   <meta name="apple-mobile-web-app-capable" content="yes">
 </head>
 <body>
-<!-- the boot splash: the mascot pops up, blinks and sounds its call, then the reader fades up (home.css, same as Splash.swift); once a session -->
-<div id="splash" aria-hidden="true"><svg viewBox="3 -13 300 300">
-  <g class="pop"><g class="lean"><rect x="22" y="92" width="160" height="22" rx="11" fill="currentColor"/><rect x="10" y="86" width="22" height="34" rx="8" fill="currentColor"/>
-  <path class="bell" d="M170 92 C 196 90 214 78 226 60 V 146 C 214 128 196 116 170 114 Z" fill="currentColor"/>
-  <path class="w w1" d="M240 92 A18 18 0 0 1 240 114"/><path class="w w2" d="M253 83 A34 34 0 0 1 253 123"/><path class="w w3" d="M266 73 A50 50 0 0 1 266 133"/>
-  <circle cx="100" cy="142" r="66" fill="#fff" stroke="currentColor" stroke-width="14"/>
-  <g class="eyes"><ellipse cx="80" cy="138" rx="9" ry="12" fill="#0B2545"/><ellipse cx="120" cy="138" rx="9" ry="12" fill="#0B2545"/></g>
-  <circle cx="64" cy="160" r="9" fill="#FF8FA3" opacity=".7"/><circle cx="136" cy="160" r="9" fill="#FF8FA3" opacity=".7"/>
-  <path d="M88 162 Q 100 174 112 162" fill="none" stroke="#0B2545" stroke-width="6" stroke-linecap="round"/></g></g></svg></div>
-<script>try { var sp = document.getElementById('splash'); if (sessionStorage.getItem('bugle.splashed') || /[?&]embed/.test(location.search)) sp.remove(); else { sessionStorage.setItem('bugle.splashed', '1'); setTimeout(function () { sp.remove(); }, 1800); } } catch (e) {}</script>
+<!-- the boot splash: the icon's bugle sounds its call, then the reader opens out of its bell (home.css, same as Splash.swift); once a session -->
+<div id="splash" aria-hidden="true"><svg viewBox="-238 -238 1500 1500"><defs><linearGradient id="au" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="760"><stop offset="0" stop-color="#FFF3B0"/><stop offset=".4" stop-color="#FFC93C"/><stop offset="1" stop-color="#C77A00"/></linearGradient></defs>
+  <g class="waves"><path d="M907 212 A330 330 0 0 1 1015 545"/><path d="M907 212 A330 330 0 0 1 1015 545"/><path d="M907 212 A330 330 0 0 1 1015 545"/></g>
+  <g class="lean"><g transform="translate(-10 60) rotate(-18 512 512)"><path d="M150 470H700" fill="none" stroke="url(#au)" stroke-width="86" stroke-linecap="round" stroke-linejoin="round"/><path d="M330 470C190 470 190 700 340 700H590C730 700 730 520 640 480" fill="none" stroke="url(#au)" stroke-width="86" stroke-linecap="round" stroke-linejoin="round"/><g class="bell"><path d="M560 428C720 420 800 340 872 200L920 200L920 740L872 740C800 600 720 520 560 512Z" fill="url(#au)"/><ellipse cx="920" cy="470" rx="92" ry="290" fill="url(#au)"/><ellipse cx="928" cy="470" rx="56" ry="236" fill="#6B3A00"/></g><rect x="60" y="412" width="70" height="116" rx="30" fill="url(#au)"/><rect x="100" y="434" width="80" height="72" rx="20" fill="#C77A00"/><path d="M190 446H640" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" opacity=".75"/><path d="M360 668H560" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" opacity=".5"/><g class="tassel"><path d="M420 700C380 800 470 830 450 930M450 700C500 790 420 840 540 910" fill="none" stroke="#FF4F45" stroke-width="30" stroke-linecap="round"/><circle cx="450" cy="940" r="34" fill="#FF4F45"/><circle cx="548" cy="916" r="28" fill="#FF4F45"/></g></g></g></svg></div>
+<script>try { var sp = document.getElementById('splash'); if (sessionStorage.getItem('bugle.splashed') || /[?&]embed/.test(location.search)) sp.remove(); else { sessionStorage.setItem('bugle.splashed', '1'); setTimeout(function () { sp.remove(); }, 1900); } } catch (e) {}</script>
 
 <main class="screen plain" id="home">
   <!-- a large title with the date, as Apple's apps have; pull down to refresh (same as the app) -->
   <div class="pull" id="pull" aria-hidden="true"><span class="spin"></span></div>
   <div class="head home-head"><div class="titles"><h1 id="home-title">Home</h1><p class="sub" id="home-date"></p></div>
-    <button class="glass-btn round" id="clear-q" aria-label="Show All" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <button class="glass-btn round" id="brief-btn" aria-label="Briefing"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M4 5v3M3 16.5c0-1 2-1.5 2 0 0 1-2 1.5-2 3h2"/></svg></button></div>
+    <button class="glass-btn round" id="clear-q" aria-label="Show All" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="searchbar"><label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search stories and outlets" aria-label="Search stories and outlets" autocomplete="off"></label>
     <button class="glass-btn round" id="search-close" aria-label="Close search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="topics" id="topics" hidden></div>
@@ -127,7 +121,7 @@
   </ul></div>
   <p class="label"></p>
   <div class="group"><ul class="rows">
-    <li><div class="row"><span class="txt">Version</span><small class="count">7.18.0</small></div></li>
+    <li><div class="row"><span class="txt">Version</span><small class="count">7.20.0</small></div></li>
   </ul></div>
   <p class="label"></p>
   <div class="group links"><ul class="rows">
@@ -140,7 +134,7 @@
 <nav class="tabbar" aria-label="Sections"><div class="tabs">
   <a href="#" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>Home</a>
   <a href="#feeds" data-tab="feeds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Feeds</a>
-  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>Settings</a>
+  <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10.16 5.35L10.38 2.54L13.62 2.54L13.84 5.35L15.40 6.00L17.54 4.16L19.84 6.46L18.00 8.60L18.65 10.16L21.46 10.38L21.46 13.62L18.65 13.84L18.00 15.40L19.84 17.54L17.54 19.84L15.40 18.00L13.84 18.65L13.62 21.46L10.38 21.46L10.16 18.65L8.60 18.00L6.46 19.84L4.16 17.54L6.00 15.40L5.35 13.84L2.54 13.62L2.54 10.38L5.35 10.16L6.00 8.60L4.16 6.46L6.46 4.16L8.60 6.00Z"/><circle cx="12" cy="12" r="2.8"/></svg>Settings</a>
 </div>
   <button class="glass-btn round search-tab" id="search-tab" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
 </nav>
@@ -148,22 +142,22 @@
 <script src="headline.js?v=4.1.0"></script>
 <script src="parse.js?v=7.24.0"></script>
 <script src="hires.js?v=7.15.0"></script>
-<script src="rows.js?v=7.17.0"></script>
-<script src="coverage.js?v=7.18.2"></script>
+<script src="rows.js?v=7.27.0"></script>
+<script src="coverage.js?v=7.27.0"></script>
 <script src="seeds.js?v=6.3.1"></script>
 <script src="player.js?v=7.24.0"></script>
-<script src="reader.js?v=7.25.0"></script>
+<script src="reader.js?v=7.27.0"></script>
 <script src="feedio.js?v=4.1.0"></script>
-<script src="fulltext.js?v=7.23.0"></script>
+<script src="fulltext.js?v=7.27.0"></script>
 <script src="hn.js?v=7.18.2"></script>
-<script src="home.js?v=7.12.0"></script>
+<script src="home.js?v=7.27.0"></script>
 <script src="timeline.js?v=4.1.0"></script>
 <script src="keys.js?v=7.4.0"></script>
-<script src="briefing.js?v=7.25.0"></script>
+<script src="briefing.js?v=7.27.0"></script>
 <script src="bar.js?v=5.4.1"></script>
-<script src="i18n.js?v=7.22.0"></script>
-<script src="library.js?v=7.13.0"></script>
-<script src="picker.js?v=7.18.0"></script>
+<script src="i18n.js?v=7.27.0"></script>
+<script src="library.js?v=7.27.0"></script>
+<script src="picker.js?v=7.27.0"></script>
 <script src="sync.js?v=7.26.0"></script>
 <script src="account.js?v=7.26.0"></script>
 <script src="assist.js?v=7.24.0"></script>

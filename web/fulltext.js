@@ -70,6 +70,6 @@ function fillFullText(e, body, meta) {
       pic.onerror = function () { p.remove(); };
       pic.src = b.src; p.appendChild(pic);
     });
-    meta.textContent = [e.source, dateText(e.date, 'long'), time].filter(Boolean).join(' · ');
+    meta.textContent = [dateText(e.date, 'long'), time].filter(Boolean).join(' · ');
   }).catch(function () {});
 }

@@ -99,7 +99,7 @@ document.getElementById('save').onclick = function () {
   this.setAttribute('aria-pressed', String(Library.isSaved(current)));
   renderLibrary();
 };
-document.getElementById('history-clear').onclick = function () { Library.clearHistory(); renderLibrary(); renderEntries(); };
+document.getElementById('history-clear').onclick = function () { if (!confirm(this.textContent + '?')) return; Library.clearHistory(); renderLibrary(); renderEntries(); };
 renderLibrary();
 renderMuted();
 restory();   // reader.js drew Home before Topics and Muted existed
@@ -111,6 +111,7 @@ function renderTopics() {
   var box = document.getElementById('topics'), input = document.getElementById('q');
   if (!box || !window.Topics) return;
   var raw = input.value.trim(), q = raw.toLowerCase();
+  var at = box.scrollLeft, held = box.contains(document.activeElement) ? document.activeElement.textContent : null;   // redrawn in place: same scroll, same focus
   box.innerHTML = '';
   var unread = q === 'unread', un = el('button', 'chip', 'Unread');   // today's stories you have not opened
   un.setAttribute('aria-pressed', String(unread));
@@ -146,4 +147,6 @@ function renderTopics() {
     box.appendChild(chip);
   });
   box.hidden = !box.children.length;
+  box.scrollLeft = at;
+  if (held) Array.prototype.forEach.call(box.children, function (c) { if (c.textContent === held) c.focus({ preventScroll: true }); });
 }
