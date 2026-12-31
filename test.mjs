@@ -342,3 +342,21 @@ test("one address cannot ask all day", async () => {
   for (let i = 0; i < 152; i++) { const body = JSON.stringify({ job: "sift", rule: "gossip " + i, titles: ["a"] }); last = await onRequestPost({ request: new Request("https://bugle.jaybulb.com/ai", { method: "POST", headers: { origin: "https://bugle.jaybulb.com" }, body }), env: a.env, waitUntil: () => {} }); }
   assert.equal(last.status, 429);
 });
+
+test("numbers and times are translated, whatever else the catalog holds", async () => {
+  const { readFileSync } = await import("node:fs"), vm = await import("node:vm");
+  const src = readFileSync(new URL("./web/i18n.js", import.meta.url), "utf8");
+  const say = (lang, text) => {
+    const node = { nodeValue: text }, left = [node];
+    vm.runInNewContext(src, {
+      navigator: { languages: [lang] }, NodeFilter: { SHOW_TEXT: 4 }, MutationObserver: class { observe() {} },
+      document: { documentElement: {}, body: {}, createTreeWalker: () => ({ nextNode: () => left.pop() }) },
+    });
+    return node.nodeValue;
+  };
+  assert.equal(say("fr", "5 stories · 4 min"), "5 articles · 4 min");
+  assert.equal(say("ar", "5 stories · 4 min"), "5 قصص · 4 د");
+  for (const lang of ["ar", "de", "fr", "ja"]) assert.notEqual(say(lang, "7h ago"), "7h ago", lang);
+  assert.equal(say("fr", "Two words"), "Two words");
+  for (const text of ["Two words", "7h ago", "5 stories · 4 min", "Trump signs legislation to ban Chinese cars from US market"]) assert.equal(say("en", text), text);
+});

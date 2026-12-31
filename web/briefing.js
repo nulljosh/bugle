@@ -3,8 +3,8 @@
 // stories, open and el, and the Now Playing sheet's styles.
 // A sentence ends at . ! or ? after a lowercase letter or digit, so "B.C." and "U.S." do not cut it short.
 function firstLine(text, title) {
-  text = (text || '').replace(/\s+/g, ' ').replace(/^Photograph:.*$/, '').trim();
-  while (title && text.indexOf(title) === 0) text = text.slice(title.length).trim();   // some feeds open with the headline again   // the Guardian sends only a photo credit
+  text = (text || '').replace(/\s+/g, ' ').replace(/^Photograph:.*$/, '').trim();   // the Guardian sends only a photo credit
+  while (title && text.indexOf(title) === 0) text = text.slice(title.length).trim();   // some feeds open with the headline again
   var m = /[a-z0-9)\u201D\u2019][.!?](?=\s|$)/.exec(text), line = m ? text.slice(0, m.index + 2) : text;
   return line.length > 160 ? line.slice(0, 157) + '\u2026' : line;
 }

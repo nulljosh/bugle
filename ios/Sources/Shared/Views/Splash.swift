@@ -52,6 +52,7 @@ struct Splash: View {
             }
             .opacity(opening && still ? 0 : 1)
         }
+        .environment(\.layoutDirection, .leftToRight)   // the drawing never mirrors, so in Arabic and Hebrew the opening must not either
         .ignoresSafeArea()
         .allowsHitTesting(!opening)
         .accessibilityHidden(true)

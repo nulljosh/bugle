@@ -31,7 +31,7 @@ body.searching nav.tabbar, body.searching .mini { display: none; }
 
 /* Unread: a dot in the margin, like Mail, so every title still starts on the same edge (rows.js) */
 .row.story .txt { position: relative; }
-.row.story .unread { position: absolute; left: -14px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); overflow: hidden; color: transparent; font-size: 1px; }
+.row.story .unread { position: absolute; inset-inline-start: -14px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--coral); overflow: hidden; color: transparent; font-size: 1px; }
 
 /* Compact layout (Settings, Layout): no pictures, tighter rows */
 body[data-layout="compact"] .row.story .thumb { display: none; }
@@ -69,10 +69,10 @@ body[data-layout="compact"] .row.story { padding-top: var(--sp-2); padding-botto
 /* The Briefing card on Home (briefing.js): the icon's blue with its bugle, the five biggest stories behind it */
 .brief-item + li, .plain ul.rows .brief-item + li { background: none; }
 .brief-card { position: relative; display: block; width: calc(100% - 40px); height: 96px; margin: var(--sp-1) 20px var(--sp-4); padding: 0 var(--sp-5); border: 0; border-radius: var(--r-card);
-  overflow: hidden; text-align: left; color: #fff; background: var(--sky); font: inherit; cursor: pointer; }
+  overflow: hidden; text-align: start; color: #fff; background: var(--sky); font: inherit; cursor: pointer; }
 .brief-card b { display: block; font-family: var(--display); font-size: 22px; line-height: 28px; letter-spacing: -.02em; }
 .brief-card small { display: block; font-size: 15px; line-height: 20px; }
-.brief-card img { position: absolute; right: 16px; top: -4px; width: 112px; height: 112px; }
+.brief-card img { position: absolute; inset-inline-end: 16px; top: -4px; width: 112px; height: 112px; }
 .brief-card:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--ring); }
 
 /* The bugle over the topic picker and empty lists: it tips up for every pick, and rocks while feeds load */
